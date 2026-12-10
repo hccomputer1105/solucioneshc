@@ -280,6 +280,8 @@ class AppDemoRender(models.Model):
         help_text="Opcional: Usuario/clave de prueba para tus demos en vivo"
     )
     categoria = models.CharField(max_length=80, default="SaaS / Web App")
+    imagen_url = models.URLField(max_length=500, blank=True, default="", help_text="URL de captura en WordPress - opcional")
+    video_url = models.URLField(max_length=500, blank=True, default="", help_text="URL de video demo MP4 en WordPress - opcional")
     visible_en_web = models.BooleanField(default=True)
     orden = models.PositiveIntegerField(default=1)
     creado = models.DateTimeField(auto_now_add=True)

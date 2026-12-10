@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -95,7 +95,6 @@
         border: 1px solid rgba(239, 68, 68, 0.3);
       }
 
-      /* LAYOUT RESPONSIVO: PC (2 columnas amplias) */
       .main-grid {
         width: 100%;
         max-width: 100%;
@@ -304,7 +303,6 @@
         padding: 22px;
       }
 
-      /* TABLET (769px a 1100px: dos columnas proporcionales) */
       @media (max-width: 1100px) {
         .main-grid {
           grid-template-columns: 340px minmax(0, 1fr);
@@ -313,7 +311,6 @@
         }
       }
 
-      /* TELÉFONO (768px o menos: una sola columna apilada al 100%) */
       @media (max-width: 768px) {
         .main-grid,
         .case-preview,
@@ -364,9 +361,7 @@
     {% endif %}
 
     <main class="main-grid">
-      <!-- COLUMNA IZQUIERDA: FORMULARIOS Y CLIENTES -->
       <aside class="col-izquierda">
-        <!-- FORMULARIO NUEVO PROYECTO / CASO DE ÉXITO -->
         <div class="panel-box">
           <h2>Nuevo Proyecto / Caso de Éxito</h2>
           <p class="sub">
@@ -473,7 +468,6 @@
           </form>
         </div>
 
-        <!-- CREAR USUARIO PARA CLIENTE -->
         <div class="panel-box">
           <h2>Crear Acceso para Cliente</h2>
           <p class="sub">
@@ -562,7 +556,6 @@
         </div>
       </aside>
 
-      <!-- COLUMNA DERECHA: PAGOS PENDIENTES, APPS EN RENDER Y PROYECTOS -->
       <section class="col-derecha">
         {% if pagos_pendientes %}
         <div
@@ -573,8 +566,7 @@
           "
         >
           <h3 style="font-size: 16px; color: #fcd34d; margin-bottom: 10px">
-            Pagos de Tarjetas Digitales por Validar ({{ pagos_pendientes|length
-            }})
+            Pagos de Tarjetas Digitales por Validar ({{ pagos_pendientes|length }})
           </h3>
           {% for pago in pagos_pendientes %}
           <div
@@ -590,9 +582,7 @@
             "
           >
             <div>
-              <strong>{{ pago.tarjeta.codigo_suscripcion }}</strong> ({{
-              pago.tarjeta.nombre_completo }}) — {{
-              pago.get_plan_solicitado_display }} · {{ pago.metodo_pago }} ·
+              <strong>{{ pago.tarjeta.codigo_suscripcion }}</strong> ({{ pago.tarjeta.nombre_completo }}) — {{ pago.get_plan_solicitado_display }} · {{ pago.metodo_pago }} ·
               Ref: <strong>{{ pago.referencia }}</strong>
               ({{ pago.monto }}) {% if pago.comprobante %}
               <a
@@ -622,7 +612,7 @@
         </div>
         {% endif %}
 
-        <!-- SECCIÓN EXCLUSIVA ADMIN GENERAL: MIS APPS Y DEMOS EN RENDER -->
+        <!-- SECCIÓN EXCLUSIVA ADMIN GENERAL: MIS APPS Y DEMOS -->
         <div
           class="panel-box"
           style="
@@ -652,7 +642,7 @@
                 >PORTAFOLIO INTERACTIVO · SOLO ADMIN</span
               >
               <h2 style="font-size: 19px; margin-top: 2px">
-                Mis Aplicaciones en Render (Demos en Vivo)
+                Mis Aplicaciones y Demos (Cloud & Local)
               </h2>
             </div>
             <details
@@ -671,7 +661,7 @@
                   color: #38bdf8;
                 "
               >
-                + Agregar Nueva App / Link
+                + Agregar Nueva App / Demo
               </summary>
               <form
                 method="POST"
@@ -679,7 +669,7 @@
                   margin-top: 12px;
                   display: grid;
                   gap: 8px;
-                  min-width: 260px;
+                  min-width: 280px;
                 "
               >
                 {% csrf_token %}
@@ -687,20 +677,29 @@
                 <input
                   type="text"
                   name="app_nombre"
-                  placeholder="Nombre (Ej: AuditTech)"
+                  placeholder="Nombre (Ej: AuditTech) *"
                   required
                 />
                 <input
                   type="url"
                   name="app_url"
-                  placeholder="https://tu-app.onrender.com/..."
-                  required
+                  placeholder="URL Render (Opcional si es solo local)"
+                />
+                <input
+                  type="url"
+                  name="app_video_url"
+                  placeholder="URL Video Demo MP4 en WordPress (Opcional)"
+                />
+                <input
+                  type="url"
+                  name="app_imagen_url"
+                  placeholder="URL Imagen/Captura en WordPress (Opcional)"
                 />
                 <input
                   type="text"
                   name="app_categoria"
-                  placeholder="Categoría (Ej: Auditoría / ERP)"
-                  value="SaaS / Render"
+                  placeholder="Categoría (Ej: Auditoría / ERP / Local)"
+                  value="SaaS / Software"
                 />
                 <input
                   type="text"
@@ -761,7 +760,7 @@
                     justify-content: space-between;
                     align-items: center;
                     gap: 6px;
-                    margin-bottom: 4px;
+                    margin-bottom: 8px;
                     flex-wrap: wrap;
                   "
                 >
@@ -813,14 +812,11 @@
                         font-weight: 600;
                       "
                     >
-                      {% if app.visible_en_web %}Ocultar en Web{% else %}Mostrar
-                      en Web{% endif %}
+                      {% if app.visible_en_web %}Ocultar en Web{% else %}Mostrar en Web{% endif %}
                     </a>
                     <a
                       href="{% url 'eliminar_app_demo' app.id %}"
-                      onclick="
-                        return confirm('¿Quitar esta aplicación de tu lista?');
-                      "
+                      onclick="return confirm('¿Quitar esta aplicación de tu lista?');"
                       style="
                         color: #f87171;
                         font-size: 11px;
@@ -830,6 +826,28 @@
                     >
                   </div>
                 </div>
+
+                {% if app.video_url %}
+                <div style="margin-bottom: 10px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #000;">
+                  <video
+                    src="{{ app.video_url }}"
+                    {% if app.imagen_url %}poster="{{ app.imagen_url }}"{% endif %}
+                    controls
+                    muted
+                    playsinline
+                    style="width: 100%; max-height: 165px; object-fit: cover; display: block;"
+                  ></video>
+                </div>
+                {% elif app.imagen_url %}
+                <div style="margin-bottom: 10px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08);">
+                  <img
+                    src="{{ app.imagen_url }}"
+                    alt="{{ app.nombre }}"
+                    style="width: 100%; max-height: 165px; object-fit: cover; display: block;"
+                  />
+                </div>
+                {% endif %}
+
                 <h3
                   style="font-size: 15.5px; color: #ffffff; margin-bottom: 4px"
                 >
@@ -839,7 +857,8 @@
                 <p style="font-size: 12.5px; color: #94a3b8; line-height: 1.4">
                   {{ app.descripcion }}
                 </p>
-                {% endif %} {% if app.credenciales_demo %}
+                {% endif %}
+                {% if app.credenciales_demo %}
                 <div
                   style="
                     margin-top: 6px;
@@ -854,6 +873,8 @@
                 </div>
                 {% endif %}
               </div>
+
+              {% if app.url %}
               <a
                 href="{{ app.url }}"
                 target="_blank"
@@ -868,12 +889,28 @@
               >
                 Abrir Aplicación en Vivo ↗
               </a>
+              {% else %}
+              <div
+                style="
+                  width: 100%;
+                  text-align: center;
+                  padding: 8px 12px;
+                  border-radius: 9px;
+                  background: rgba(255, 255, 255, 0.05);
+                  border: 1px solid rgba(255, 255, 255, 0.1);
+                  color: #94a3b8;
+                  font-size: 12px;
+                  font-weight: 600;
+                "
+              >
+                Aplicación Local / Demo Multimedia
+              </div>
+              {% endif %}
             </div>
             {% endfor %}
           </div>
         </div>
 
-        <!-- LISTADO DE PROYECTOS Y CASOS DE ÉXITO -->
         <h2 style="font-size: 20px; margin-bottom: 16px">
           Proyectos y Casos de Éxito ({{ proyectos|length }})
         </h2>
@@ -914,12 +951,10 @@
             {% if p.problema_detectado or p.resultado_obtenido %}
             <div class="case-preview">
               <div class="case-mini">
-                <strong style="color: #fca5a5">Problema:</strong> {{
-                p.problema_detectado|default:"-" }}
+                <strong style="color: #fca5a5">Problema:</strong> {{ p.problema_detectado|default:"-" }}
               </div>
               <div class="case-mini">
-                <strong style="color: #6ee7b7">Solución:</strong> {{
-                p.resultado_obtenido|default:"-" }}
+                <strong style="color: #6ee7b7">Solución:</strong> {{ p.resultado_obtenido|default:"-" }}
               </div>
             </div>
             {% endif %}
@@ -959,7 +994,6 @@
       </section>
     </main>
 
-    <!-- MODAL EDICIÓN -->
     <div class="modal-backdrop" id="editModal">
       <div class="modal-box">
         <h3 style="margin-bottom: 14px">Editar Proyecto</h3>

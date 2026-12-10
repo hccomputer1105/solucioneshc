@@ -76,6 +76,9 @@ def api_apps_publicas(request):
             "nombre": a.nombre,
             "categoria": a.categoria,
             "descripcion": a.descripcion,
+            "url": a.url,
+            "imagen_url": a.imagen_url,
+            "video_url": a.video_url,
         }
         for a in apps
     ]
@@ -144,6 +147,8 @@ def dashboard_view(request):
             AppDemoRender.objects.create(
                 nombre=request.POST.get("app_nombre", "").strip(),
                 url=request.POST.get("app_url", "").strip(),
+                imagen_url=request.POST.get("app_imagen_url", "").strip(),
+                video_url=request.POST.get("app_video_url", "").strip(),
                 descripcion=request.POST.get("app_descripcion", "").strip(),
                 credenciales_demo=request.POST.get("app_credenciales", "").strip(),
                 categoria=request.POST.get("app_categoria", "SaaS / Render").strip(),
