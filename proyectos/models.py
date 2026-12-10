@@ -272,7 +272,7 @@ class ReportePagoPublicidad(models.Model):
 class AppDemoRender(models.Model):
     nombre = models.CharField(max_length=120, help_text="Ej: AuditTech - Sistema de Auditoría")
     url = models.URLField(help_text="Ej: https://audittech.onrender.com/cuentas/login/")
-    descripcion = models.CharField(max_length=250, blank=True, default="")
+    descripcion = models.TextField(blank=True, default="")
     credenciales_demo = models.CharField(
         max_length=150,
         blank=True,
