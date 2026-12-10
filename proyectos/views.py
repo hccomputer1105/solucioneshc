@@ -144,17 +144,20 @@ def dashboard_view(request):
                     mensaje = f"El usuario '{nuevo_user}' ya existe."
 
         elif accion == "crear_app_demo":
-            AppDemoRender.objects.create(
-                nombre=request.POST.get("app_nombre", "").strip(),
-                url=request.POST.get("app_url", "").strip(),
-                imagen_url=request.POST.get("app_imagen_url", "").strip(),
-                video_url=request.POST.get("app_video_url", "").strip(),
-                descripcion=request.POST.get("app_descripcion", "").strip(),
-                credenciales_demo=request.POST.get("app_credenciales", "").strip(),
-                categoria=request.POST.get("app_categoria", "SaaS / Render").strip(),
-                visible_en_web=bool(request.POST.get("app_visible_en_web")),
-            )
-            return redirect("dashboard")
+            try:
+                AppDemoRender.objects.create(
+                    nombre=request.POST.get("app_nombre", "").strip(),
+                    url=request.POST.get("app_url", "").strip() or "",
+                    imagen_url=request.POST.get("app_imagen_url", "").strip() or "",
+                    video_url=request.POST.get("app_video_url", "").strip() or "",
+                    descripcion=request.POST.get("app_descripcion", "").strip(),
+                    credenciales_demo=request.POST.get("app_credenciales", "").strip(),
+                    categoria=request.POST.get("app_categoria", "SaaS / Render").strip(),
+                    visible_en_web=bool(request.POST.get("app_visible_en_web")),
+                )
+                return redirect("dashboard")
+            except Exception as e:
+                mensaje = f"Error al guardar App: {e}"
 
         elif accion == "crear_proyecto" or not accion:
             cliente_id = request.POST.get("cliente_usuario")
