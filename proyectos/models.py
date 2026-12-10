@@ -149,6 +149,25 @@ class TarjetaDigital(models.Model):
     def __str__(self):
         return f"{self.codigo_suscripcion} - {self.nombre_completo} ({self.dias_restantes} días)"
 
+    # CONVERSIÓN COMERCIAL Y AUTORIDAD
+    propuesta_valor = models.CharField(
+        max_length=220,
+        blank=True,
+        default="",
+        help_text="Frase corta enfocada en el problema que resuelves para el cliente"
+    )
+    metrica_1 = models.CharField(max_length=45, blank=True, default="", help_text="Ej. +10 Años Exp.")
+    metrica_2 = models.CharField(max_length=45, blank=True, default="", help_text="Ej. +40 Empresas")
+    metrica_3 = models.CharField(max_length=45, blank=True, default="", help_text="Ej. Atención VIP")
+
+    # CATÁLOGO RÁPIDO DE 3 SERVICIOS (CON BOTÓN DIRECTO A WHATSAPP)
+    servicio_1_titulo = models.CharField(max_length=90, blank=True, default="")
+    servicio_1_desc = models.CharField(max_length=160, blank=True, default="")
+    servicio_2_titulo = models.CharField(max_length=90, blank=True, default="")
+    servicio_2_desc = models.CharField(max_length=160, blank=True, default="")
+    servicio_3_titulo = models.CharField(max_length=90, blank=True, default="")
+    servicio_3_desc = models.CharField(max_length=160, blank=True, default="")
+
     
 
 

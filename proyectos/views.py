@@ -301,6 +301,18 @@ def admin_gestionar_tarjeta(request, user_id):
 
         tarjeta.usar_html_personalizado = bool(request.POST.get("usar_html_personalizado"))
         tarjeta.codigo_html_personalizado = request.POST.get("codigo_html_personalizado", "")
+        # Propuesta de valor, métricas y servicios comerciales
+        tarjeta.propuesta_valor = request.POST.get("propuesta_valor", "").strip()
+        tarjeta.metrica_1 = request.POST.get("metrica_1", "").strip()
+        tarjeta.metrica_2 = request.POST.get("metrica_2", "").strip()
+        tarjeta.metrica_3 = request.POST.get("metrica_3", "").strip()
+
+        tarjeta.servicio_1_titulo = request.POST.get("servicio_1_titulo", "").strip()
+        tarjeta.servicio_1_desc = request.POST.get("servicio_1_desc", "").strip()
+        tarjeta.servicio_2_titulo = request.POST.get("servicio_2_titulo", "").strip()
+        tarjeta.servicio_2_desc = request.POST.get("servicio_2_desc", "").strip()
+        tarjeta.servicio_3_titulo = request.POST.get("servicio_3_titulo", "").strip()
+        tarjeta.servicio_3_desc = request.POST.get("servicio_3_desc", "").strip()
 
         tarjeta.save()
         return redirect("dashboard")
@@ -369,6 +381,18 @@ def cliente_editar_tarjeta(request):
         tarjeta.avatar_imagen_url = request.POST.get("avatar_imagen_url", "").strip()
         tarjeta.video_avatar_url = request.POST.get("video_avatar_url", "").strip()
         tarjeta.avatar_dialogo = request.POST.get("avatar_dialogo", "").strip()
+        # Propuesta de valor, métricas y servicios comerciales
+        tarjeta.propuesta_valor = request.POST.get("propuesta_valor", "").strip()
+        tarjeta.metrica_1 = request.POST.get("metrica_1", "").strip()
+        tarjeta.metrica_2 = request.POST.get("metrica_2", "").strip()
+        tarjeta.metrica_3 = request.POST.get("metrica_3", "").strip()
+
+        tarjeta.servicio_1_titulo = request.POST.get("servicio_1_titulo", "").strip()
+        tarjeta.servicio_1_desc = request.POST.get("servicio_1_desc", "").strip()
+        tarjeta.servicio_2_titulo = request.POST.get("servicio_2_titulo", "").strip()
+        tarjeta.servicio_2_desc = request.POST.get("servicio_2_desc", "").strip()
+        tarjeta.servicio_3_titulo = request.POST.get("servicio_3_titulo", "").strip()
+        tarjeta.servicio_3_desc = request.POST.get("servicio_3_desc", "").strip()
 
         tarjeta.save()
         guardado = True

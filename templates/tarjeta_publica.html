@@ -3,7 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ t.nombre_completo }} | Tarjeta Digital</title>
+    <title>{{ t.nombre_completo }} | {{ t.cargo }}</title>
+
+    <!-- OPEN GRAPH PARA VISTA PREVIA EN WHATSAPP Y REDES SOCIALES -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="{{ t.nombre_completo }} — {{ t.cargo }}" />
+    <meta
+      property="og:description"
+      content="{{ t.propuesta_valor|default:t.lema_especialidades|default:'Conecta directamente, conoce mis servicios y agenda una consulta.' }}"
+    />
+    {% if t.foto_url %}
+    <meta property="og:image" content="{{ t.foto_url }}" />
+    {% elif t.logo_empresa_url %}
+    <meta property="og:image" content="{{ t.logo_empresa_url }}" />
+    {% endif %}
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
@@ -154,7 +168,7 @@
       }
 
       .profile-section {
-        padding: 0 24px 22px;
+        padding: 0 24px 18px;
         text-align: center;
         margin-top: -54px;
       }
@@ -191,21 +205,30 @@
         margin-top: 4px;
       }
 
+      .value-prop {
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text-main);
+        font-weight: 500;
+      }
+
       .pillars-bar {
-        margin-top: 12px;
-        padding: 8px 12px;
+        margin-top: 10px;
+        padding: 7px 12px;
         background: var(--bg-surface);
         border: 1px solid var(--border);
-        border-radius: 12px;
-        font-size: 12px;
+        border-radius: 10px;
+        font-size: 11.5px;
         color: var(--text-muted);
       }
 
+      /* ACCIONES DE CONVERSIÓN SUPERIORES */
       .quick-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
-        padding: 0 20px 16px;
+        padding: 0 20px 14px;
       }
 
       .btn-primary {
@@ -217,10 +240,17 @@
         font-size: 13.5px;
         font-weight: 700;
         cursor: pointer;
+        text-decoration: none;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
+        transition: 0.2s;
+      }
+
+      .btn-primary:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
       }
 
       .btn-wa {
@@ -236,25 +266,121 @@
         align-items: center;
         justify-content: center;
         gap: 6px;
+        transition: 0.2s;
       }
 
+      .btn-wa:hover {
+        background: rgba(37, 211, 102, 0.22);
+      }
+
+      /* BARRA DE CREDENCIALES / MÉTRICAS */
+      .metrics-strip {
+        display: flex;
+        justify-content: space-around;
+        gap: 8px;
+        margin: 0 20px 16px;
+        padding: 10px 12px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        text-align: center;
+      }
+
+      .metric-pill {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1.3;
+      }
+
+      /* SECCIÓN DE SERVICIOS COMERCIALES */
+      .section-block {
+        padding: 0 20px 18px;
+      }
+
+      .section-label {
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .services-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .service-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        text-decoration: none;
+        color: var(--text-main);
+        transition: 0.2s;
+      }
+
+      .service-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .service-info strong {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+
+      .service-info span {
+        display: block;
+        font-size: 11.8px;
+        color: var(--text-muted);
+        margin-top: 2px;
+        line-height: 1.35;
+      }
+
+      .service-cta {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: rgba(14, 165, 233, 0.14);
+        color: var(--accent);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* LISTA DE CONTACTO DIRECTO */
       .links-stack {
         padding: 0 20px 22px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 9px;
       }
 
       .action-row {
         display: flex;
         align-items: center;
         gap: 14px;
-        padding: 13px 16px;
+        padding: 12px 15px;
         background: var(--bg-surface);
         border: 1px solid var(--border);
         border-radius: 14px;
         color: var(--text-main);
         text-decoration: none;
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
         transition: 0.2s;
       }
 
@@ -272,6 +398,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        font-size: 11px;
         font-weight: 800;
         flex-shrink: 0;
       }
@@ -282,7 +409,7 @@
 
       .row-text strong {
         display: block;
-        font-size: 14px;
+        font-size: 13.5px;
       }
 
       .row-text span {
@@ -291,7 +418,7 @@
         color: var(--text-muted);
       }
 
-      /* PIE DE TARJETA: ASISTENTE + REDES + COMPARTIR */
+      /* PIE DE TARJETA: ASISTENTE INTERACTIVO + REDES + COMPARTIR */
       .card-footer {
         background: var(--bg-surface);
         border-top: 1px solid var(--border);
@@ -301,7 +428,6 @@
         gap: 14px;
       }
 
-      /* TARJETA DEL ASISTENTE CON BURBUJA DE DIÁLOGO */
       .assistant-banner {
         display: flex;
         align-items: center;
@@ -310,6 +436,13 @@
         border: 1px solid var(--border);
         border-radius: 18px;
         padding: 10px 14px;
+        text-decoration: none;
+        color: var(--text-main);
+        transition: 0.2s;
+      }
+
+      .assistant-banner:hover {
+        border-color: var(--accent);
       }
 
       .corner-avatar-box {
@@ -354,12 +487,9 @@
         font-size: 12.5px;
         line-height: 1.4;
         color: var(--text-main);
-        transition:
-          opacity 0.3s ease,
-          transform 0.3s ease;
+        transition: opacity 0.3s ease, transform 0.3s ease;
       }
 
-      /* Flecha apuntando al avatar */
       .avatar-speech-box::before {
         content: "";
         position: absolute;
@@ -472,7 +602,7 @@
   </head>
   <body class="theme-{{ t.plantilla }}">
     <main class="card-shell">
-      <!-- CABECERA: LOGO DE EMPRESA O NOMBRE -->
+      <!-- 1. CABECERA: LOGO DE EMPRESA O NOMBRE -->
       <div class="card-banner">
         {% if t.logo_empresa_url %}
           <div class="brand-logo-wrap">
@@ -492,7 +622,7 @@
         </button>
       </div>
 
-      <!-- PERFIL PRINCIPAL -->
+      <!-- 2. PERFIL Y PROPUESTA DE VALOR -->
       <div class="profile-section">
         <div class="avatar-ring">
           {% if t.foto_url %}
@@ -508,25 +638,110 @@
         </div>
         <h1>{{ t.nombre_completo }}</h1>
         <p class="role-title">{{ t.cargo }}</p>
+
+        {% if t.propuesta_valor %}
+          <p class="value-prop">{{ t.propuesta_valor }}</p>
+        {% endif %}
+
         {% if t.lema_especialidades %}
           <div class="pillars-bar">{{ t.lema_especialidades }}</div>
         {% endif %}
       </div>
 
+      <!-- 3. BOTONES PRINCIPALES DE CONVERSIÓN -->
       <div class="quick-grid">
-        <button class="btn-primary" onclick="downloadVCard()">
-          Guardar Contacto
-        </button>
+        {% if t.link_agenda %}
+          <a href="{{ t.link_agenda }}" target="_blank" rel="noopener" class="btn-primary">
+            Agendar Cita
+          </a>
+        {% else %}
+          <button class="btn-primary" onclick="downloadVCard()">
+            Guardar Contacto
+          </button>
+        {% endif %}
+
         <a
-          href="https://wa.me/{{ t.whatsapp }}?text=Hola%20{{ t.nombre_completo|urlencode }},%20vi%20tu%20tarjeta%20digital."
+          href="https://wa.me/{{ t.whatsapp }}?text=Hola%20{{ t.nombre_completo|urlencode }},%20vi%20tu%20tarjeta%20digital%20y%20me%20gustar%C3%ADa%20conversar."
           target="_blank"
           rel="noopener"
           class="btn-wa"
-          >WhatsApp</a
+          >WhatsApp Directo</a
         >
       </div>
 
+      <!-- 4. BARRA DE CREDENCIALES / AUTORIDAD -->
+      {% if t.metrica_1 or t.metrica_2 or t.metrica_3 %}
+      <div class="metrics-strip">
+        {% if t.metrica_1 %}<div class="metric-pill">{{ t.metrica_1 }}</div>{% endif %}
+        {% if t.metrica_2 %}<div class="metric-pill">{{ t.metrica_2 }}</div>{% endif %}
+        {% if t.metrica_3 %}<div class="metric-pill">{{ t.metrica_3 }}</div>{% endif %}
+      </div>
+      {% endif %}
+
+      <!-- 5. CATÁLOGO DE SERVICIOS CON COTIZACIÓN DIRECTA EN WHATSAPP -->
+      {% if t.servicio_1_titulo or t.servicio_2_titulo or t.servicio_3_titulo %}
+      <div class="section-block">
+        <div class="section-label">Cómo puedo ayudarte</div>
+        <div class="services-list">
+          {% if t.servicio_1_titulo %}
+          <a
+            href="https://wa.me/{{ t.whatsapp }}?text=Hola%20{{ t.nombre_completo|urlencode }},%20me%20interesa%20informaci%C3%B3n%20sobre:%20{{ t.servicio_1_titulo|urlencode }}"
+            target="_blank"
+            rel="noopener"
+            class="service-card"
+          >
+            <div class="service-info">
+              <strong>{{ t.servicio_1_titulo }}</strong>
+              {% if t.servicio_1_desc %}<span>{{ t.servicio_1_desc }}</span>{% endif %}
+            </div>
+            <span class="service-cta">Consultar ›</span>
+          </a>
+          {% endif %}
+
+          {% if t.servicio_2_titulo %}
+          <a
+            href="https://wa.me/{{ t.whatsapp }}?text=Hola%20{{ t.nombre_completo|urlencode }},%20me%20interesa%20informaci%C3%B3n%20sobre:%20{{ t.servicio_2_titulo|urlencode }}"
+            target="_blank"
+            rel="noopener"
+            class="service-card"
+          >
+            <div class="service-info">
+              <strong>{{ t.servicio_2_titulo }}</strong>
+              {% if t.servicio_2_desc %}<span>{{ t.servicio_2_desc }}</span>{% endif %}
+            </div>
+            <span class="service-cta">Consultar ›</span>
+          </a>
+          {% endif %}
+
+          {% if t.servicio_3_titulo %}
+          <a
+            href="https://wa.me/{{ t.whatsapp }}?text=Hola%20{{ t.nombre_completo|urlencode }},%20me%20interesa%20informaci%C3%B3n%20sobre:%20{{ t.servicio_3_titulo|urlencode }}"
+            target="_blank"
+            rel="noopener"
+            class="service-card"
+          >
+            <div class="service-info">
+              <strong>{{ t.servicio_3_titulo }}</strong>
+              {% if t.servicio_3_desc %}<span>{{ t.servicio_3_desc }}</span>{% endif %}
+            </div>
+            <span class="service-cta">Consultar ›</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- 6. DATOS DE CONTACTO DIRECTO -->
       <div class="links-stack">
+        {% if t.link_agenda %}
+        <button type="button" onclick="downloadVCard()" class="action-row">
+          <div class="row-icon">VCF</div>
+          <div class="row-text">
+            <strong>Guardar en Agenda del Teléfono</strong><span>Descargar tarjeta de contacto</span>
+          </div>
+        </button>
+        {% endif %}
+
         <a href="tel:{{ t.telefono }}" class="action-row">
           <div class="row-icon">TEL</div>
           <div class="row-text">
@@ -542,41 +757,27 @@
         </a>
 
         {% if t.sitio_web %}
-        <a
-          href="{{ t.sitio_web }}"
-          target="_blank"
-          rel="noopener"
-          class="action-row"
-        >
+        <a href="{{ t.sitio_web }}" target="_blank" rel="noopener" class="action-row">
           <div class="row-icon">WEB</div>
           <div class="row-text">
-            <strong>Conoce Mis Servicios</strong
-            ><span>Visitar sitio web oficial</span>
-          </div>
-        </a>
-        {% endif %}
-
-        {% if t.link_agenda %}
-        <a
-          href="{{ t.link_agenda }}"
-          target="_blank"
-          rel="noopener"
-          class="action-row"
-        >
-          <div class="row-icon">CITA</div>
-          <div class="row-text">
-            <strong>Agendar Reunión / Consultoría</strong
-            ><span>Reservar espacio en calendario</span>
+            <strong>Sitio Web Oficial</strong><span>Visitar plataforma y portafolio</span>
           </div>
         </a>
         {% endif %}
       </div>
 
+      <!-- 7. PIE: ASISTENTE VIRTUAL CLICKABLE + REDES + COMPARTIR -->
       <footer class="card-footer">
         {% if t.video_avatar_url or t.avatar_imagen_url or t.avatar_dialogo %}
-        <div class="assistant-banner">
+        <a
+          href="https://wa.me/{{ t.whatsapp }}?text=Hola%20{{ t.nombre_completo|urlencode }},%20vengo%20desde%20tu%20tarjeta%20digital."
+          target="_blank"
+          rel="noopener"
+          class="assistant-banner"
+          title="Toca para iniciar conversación por WhatsApp"
+        >
           {% if t.video_avatar_url or t.avatar_imagen_url %}
-          <div class="corner-avatar-box" title="Asistente Digital">
+          <div class="corner-avatar-box">
             {% if t.video_avatar_url %}
               <video
                 src="{{ t.video_avatar_url }}"
@@ -599,42 +800,16 @@
           {% endif %}
 
           <div class="avatar-speech-box" id="avatar-speech">
-            ¡Hola! Soy el asistente digital de {{ t.nombre_completo }}. ¿En qué
-            podemos ayudarte?
+            ¡Hola! Soy el asistente de {{ t.nombre_completo }}. Toca aquí para escribirme por WhatsApp.
           </div>
-        </div>
+        </a>
         {% endif %}
 
-        <!-- REDES SOCIALES -->
         <div class="socials-row">
-          {% if t.linkedin %}<a
-            href="{{ t.linkedin }}"
-            target="_blank"
-            rel="noopener"
-            class="social-pill"
-            >LinkedIn</a
-          >{% endif %}
-          {% if t.instagram %}<a
-            href="{{ t.instagram }}"
-            target="_blank"
-            rel="noopener"
-            class="social-pill"
-            >Instagram</a
-          >{% endif %}
-          {% if t.youtube %}<a
-            href="{{ t.youtube }}"
-            target="_blank"
-            rel="noopener"
-            class="social-pill"
-            >YouTube</a
-          >{% endif %}
-          {% if t.facebook %}<a
-            href="{{ t.facebook }}"
-            target="_blank"
-            rel="noopener"
-            class="social-pill"
-            >Facebook</a
-          >{% endif %}
+          {% if t.linkedin %}<a href="{{ t.linkedin }}" target="_blank" rel="noopener" class="social-pill">LinkedIn</a>{% endif %}
+          {% if t.instagram %}<a href="{{ t.instagram }}" target="_blank" rel="noopener" class="social-pill">Instagram</a>{% endif %}
+          {% if t.youtube %}<a href="{{ t.youtube }}" target="_blank" rel="noopener" class="social-pill">YouTube</a>{% endif %}
+          {% if t.facebook %}<a href="{{ t.facebook }}" target="_blank" rel="noopener" class="social-pill">Facebook</a>{% endif %}
         </div>
 
         <button class="btn-share" onclick="shareCard()">
@@ -657,7 +832,6 @@
       </div>
     </div>
 
-    <!-- DATOS SEGUROS PARA EL DIÁLOGO DEL AVATAR -->
     {{ t.avatar_dialogo|json_script:"avatar-dialogo-data" }}
 
     <script>
@@ -665,7 +839,6 @@
         "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
         encodeURIComponent(window.location.href);
 
-      // ROTACIÓN DE FRASES DEL AVATAR CONFIGURADAS POR EL CLIENTE O ADMIN
       (function initAvatarSpeech() {
         const bubble = document.getElementById("avatar-speech");
         if (!bubble) return;
