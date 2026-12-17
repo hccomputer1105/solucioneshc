@@ -66,21 +66,9 @@
         gap: 6px;
       }
 
-      .btn-cyan {
-        background: var(--accent-cyan);
-        color: #04101e;
-      }
-
-      .btn-emerald {
-        background: var(--accent-emerald);
-        color: #041e14;
-      }
-
-      .btn-ai {
-        background: linear-gradient(135deg, #6366f1, #0ea5e9);
-        color: #ffffff;
-      }
-
+      .btn-cyan { background: var(--accent-cyan); color: #04101e; }
+      .btn-emerald { background: var(--accent-emerald); color: #041e14; }
+      .btn-ai { background: linear-gradient(135deg, #6366f1, #0ea5e9); color: #ffffff; }
       .btn-ghost {
         background: rgba(255, 255, 255, 0.06);
         color: var(--text-light);
@@ -89,7 +77,7 @@
 
       .studio-grid {
         display: grid;
-        grid-template-columns: 400px minmax(0, 1fr);
+        grid-template-columns: 420px minmax(0, 1fr);
         gap: 24px;
         padding: 20px 4%;
         align-items: start;
@@ -103,18 +91,24 @@
       }
 
       .panel h2 {
-        font-size: 16px;
-        margin-bottom: 12px;
-        color: #ffffff;
+        font-size: 15px;
+        margin: 14px 0 10px;
+        color: #38bdf8;
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
       }
 
-      .field {
-        margin-bottom: 12px;
+      .panel h2:first-child {
+        margin-top: 0;
+        border-top: none;
+        padding-top: 0;
       }
+
+      .field { margin-bottom: 10px; }
 
       .field label {
         display: block;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
         color: var(--text-gray);
         margin-bottom: 4px;
@@ -123,21 +117,28 @@
       input[type="text"],
       input[type="file"],
       input[type="range"],
+      input[type="date"],
+      input[type="time"],
       select,
       textarea {
         width: 100%;
-        padding: 9px 11px;
+        padding: 8px 10px;
         border-radius: 9px;
         background: var(--bg-dark);
         border: 1px solid var(--border);
         color: #ffffff;
-        font-size: 13px;
+        font-size: 12.5px;
         outline: none;
+      }
+
+      input[type="date"], input[type="time"] {
+        color-scheme: dark;
+        cursor: pointer;
       }
 
       input[type="color"] {
         width: 100%;
-        height: 36px;
+        height: 34px;
         border: 1px solid var(--border);
         border-radius: 8px;
         background: var(--bg-dark);
@@ -145,29 +146,25 @@
         cursor: pointer;
       }
 
-      .row-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
+      .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
       .ai-box {
         background: rgba(99, 102, 241, 0.1);
         border: 1px solid rgba(99, 102, 241, 0.35);
         border-radius: 12px;
         padding: 12px;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
       }
 
-      .ai-box label {
-        color: #c7d2fe;
-      }
+      .ai-box label { color: #c7d2fe; }
 
       .preview-wrap {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 14px;
+        position: sticky;
+        top: 16px;
       }
 
       .canvas-stage {
@@ -200,9 +197,8 @@
       }
 
       @media (max-width: 960px) {
-        .studio-grid {
-          grid-template-columns: 1fr;
-        }
+        .studio-grid { grid-template-columns: 1fr; }
+        .preview-wrap { position: static; }
       }
     </style>
   </head>
@@ -212,14 +208,14 @@
         ESTUDIO DE <span>PUBLICIDAD</span> · WhatsApp &amp; RRSS
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a href="{% url 'dashboard' %}" class="btn btn-ghost">← Volver al Dashboard</a>
+        <a href="{% url 'marketing_panel' %}" class="btn btn-ghost">Marketing &amp; Calendario</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost">Volver al Dashboard</a>
       </div>
     </header>
 
     <main class="studio-grid">
-      <!-- CONTROLES -->
       <aside class="panel">
-        <h2>1. Formato y Fondo</h2>
+        <h2>1. Formato, Fondo y Logo</h2>
         <div class="field">
           <label>Tamaño ideal según plataforma</label>
           <select id="formatSelect">
@@ -235,24 +231,20 @@
           <input type="file" id="bgUpload" accept="image/*" />
         </div>
 
-        <div class="ai-box" style="margin-bottom: 12px;">
+        <div class="ai-box">
           <div class="field" style="margin-bottom: 8px;">
-            <label>?No tienes imagen? Descr?bela para crearla con IA</label>
-            <input
-              type="text"
-              id="aiImgPrompt"
-              placeholder="Ej: oficina moderna de tecnologia, luz azul, corporativo"
-            />
+            <label>¿No tienes imagen? Descríbela para crearla con IA</label>
+            <input type="text" id="aiImgPrompt" placeholder="Ej: oficina moderna de tecnologia, luz azul, corporativo" />
           </div>
           <button type="button" id="btnGenImageAI" class="btn btn-ai" style="width: 100%;">
-            ?? Generar Fondo con IA
+            Generar Fondo con IA
           </button>
           <small id="aiImgStatus" style="display:block; margin-top:6px; font-size:11px; color:#a5b4fc;"></small>
         </div>
 
         <div class="row-2">
           <div class="field">
-            <label>Color de fondo base</label>
+            <label>Color de fondo</label>
             <input type="color" id="bgColor" value="#0b1324" />
           </div>
           <div class="field">
@@ -262,11 +254,55 @@
         </div>
 
         <div class="field">
-          <label>Oscurecer imagen para legibilidad (<span id="overlayVal">55</span>%)</label>
+          <label>Oscurecer imagen (<span id="overlayVal">55</span>%)</label>
           <input type="range" id="overlayOpacity" min="0" max="90" value="55" />
         </div>
 
-        <h2>2. Textos y Asistente IA</h2>
+        <div class="field">
+          <label>Subir Logo (PNG transparente recomendado)</label>
+          <input type="file" id="logoUpload" accept="image/*" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Posición del Logo</label>
+            <select id="logoPos">
+              <option value="top-center" selected>Arriba Centro</option>
+              <option value="top-left">Arriba Izquierda</option>
+              <option value="top-right">Arriba Derecha</option>
+              <option value="bottom-left">Abajo Izquierda</option>
+              <option value="bottom-right">Abajo Derecha</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tamaño Logo (<span id="logoSizeVal">140</span>px)</label>
+            <input type="range" id="logoSize" min="60" max="320" value="140" />
+          </div>
+        </div>
+
+        <h2>2. Etiqueta Superior (Badge)</h2>
+        <div class="field">
+          <label>Texto de etiqueta</label>
+          <input type="text" id="tagText" value="SOLUCIÓN EMPRESARIAL" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Forma de la etiqueta</label>
+            <select id="tagShape">
+              <option value="pill" selected>Cápsula (Píldora)</option>
+              <option value="rounded">Rectángulo Redondeado</option>
+              <option value="square">Rectángulo Recto</option>
+              <option value="outline">Solo Borde</option>
+              <option value="none">Sin Fondo (Solo Texto)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tamaño (<span id="tagSizeVal">24</span>px)</label>
+            <input type="range" id="tagSize" min="16" max="52" value="24" />
+          </div>
+        </div>
+
+        <h2>3. Textos Principales y Tamaños</h2>
         <div class="ai-box">
           <div class="field" style="margin-bottom: 8px;">
             <label>Objetivo / Estilo para la IA</label>
@@ -278,38 +314,35 @@
             </select>
           </div>
           <button type="button" id="btnImproveAI" class="btn btn-ai" style="width: 100%;">
-            ✨ Mejorar publicación con IA
+            Mejorar publicación con IA
           </button>
           <small id="aiStatus" style="display:block; margin-top:6px; font-size:11px; color:#a5b4fc;"></small>
-        </div>
-
-        <div class="field">
-          <label>Etiqueta superior (opcional)</label>
-          <input type="text" id="tagText" value="SOLUCIÓN EMPRESARIAL" />
         </div>
 
         <div class="field">
           <label>Título principal</label>
           <input type="text" id="titleText" value="Protege y optimiza tu empresa hoy" />
         </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Tamaño Título (<span id="titleSizeVal">72</span>px)</label>
+            <input type="range" id="titleSize" min="36" max="120" value="72" />
+          </div>
+          <div class="field">
+            <label>Color del texto</label>
+            <input type="color" id="textColor" value="#ffffff" />
+          </div>
+        </div>
 
         <div class="field">
           <label>Texto / Propuesta de valor</label>
           <textarea id="bodyText" rows="3">Implementamos tecnología, ciberseguridad y procesos eficientes para reducir costos y aumentar ventas.</textarea>
         </div>
-
         <div class="row-2">
           <div class="field">
-            <label>Botón / Llamado (CTA)</label>
-            <input type="text" id="ctaText" value="Escríbenos por WhatsApp" />
+            <label>Tamaño Cuerpo (<span id="bodySizeVal">34</span>px)</label>
+            <input type="range" id="bodySize" min="18" max="64" value="34" />
           </div>
-          <div class="field">
-            <label>Pie / Contacto</label>
-            <input type="text" id="footerText" value="solucioneshc.com" />
-          </div>
-        </div>
-
-        <div class="row-2">
           <div class="field">
             <label>Alineación vertical</label>
             <select id="textAlignV">
@@ -318,14 +351,53 @@
               <option value="bottom">Abajo</option>
             </select>
           </div>
+        </div>
+
+        <div class="row-2">
           <div class="field">
-            <label>Color del texto</label>
-            <input type="color" id="textColor" value="#ffffff" />
+            <label>Botón / Llamado (CTA)</label>
+            <input type="text" id="ctaText" value="Escríbenos por WhatsApp" />
+          </div>
+          <div class="field">
+            <label>Tamaño CTA (<span id="ctaSizeVal">30</span>px)</label>
+            <input type="range" id="ctaSize" min="18" max="54" value="30" />
           </div>
         </div>
 
+        <div class="field">
+          <label>Pie / Contacto</label>
+          <input type="text" id="footerText" value="solucioneshc.com" />
+        </div>
+
+        <h2>4. Texto Adicional (Otra Zona)</h2>
+        <div class="field">
+          <label>Texto extra (ej: Oferta, Teléfono, Precio, Fecha)</label>
+          <input type="text" id="extraText" placeholder="Ej: Atención 24/7 · +58 ..." />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Ubicación</label>
+            <select id="extraPos">
+              <option value="top-left">Arriba Izquierda</option>
+              <option value="top-center">Arriba Centro</option>
+              <option value="top-right" selected>Arriba Derecha</option>
+              <option value="bottom-left">Abajo Izquierda</option>
+              <option value="bottom-right">Abajo Derecha</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tamaño (<span id="extraSizeVal">26</span>px)</label>
+            <input type="range" id="extraSize" min="16" max="56" value="26" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Color texto adicional</label>
+          <input type="color" id="extraColor" value="#38bdf8" />
+        </div>
+
+        <h2>5. Exportar y Guardar</h2>
         <button type="button" id="btnDownload" class="btn btn-emerald" style="width: 100%; padding: 12px; font-size: 14px;">
-          ⬇ Descargar Imagen PNG Lista
+          Descargar Imagen PNG Lista
         </button>
 
         <div class="ai-box" style="margin-top: 12px; margin-bottom: 0;">
@@ -346,8 +418,8 @@
             </select>
           </div>
           <div class="row-2" style="margin-bottom:8px;">
-            <input type="date" id="calFecha" onclick="try{this.showPicker()}catch(e){}" style="width:100%; padding:8px; border-radius:8px; background:#060d1a; border:1px solid rgba(255,255,255,0.1); color:#fff; color-scheme:dark; cursor:pointer;" />
-            <input type="time" id="calHora" value="09:00" onclick="try{this.showPicker()}catch(e){}" style="width:100%; padding:8px; border-radius:8px; background:#060d1a; border:1px solid rgba(255,255,255,0.1); color:#fff; color-scheme:dark; cursor:pointer;" />
+            <input type="date" id="calFecha" onclick="try{this.showPicker()}catch(e){}" />
+            <input type="time" id="calHora" value="09:00" onclick="try{this.showPicker()}catch(e){}" />
           </div>
           <button type="button" id="btnSaveToCalendar" class="btn btn-cyan" style="width:100%;">
             Guardar Imagen en el Sistema
@@ -356,7 +428,6 @@
         </div>
       </aside>
 
-      <!-- VISTA PREVIA -->
       <section class="panel preview-wrap">
         <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <strong style="font-size: 14px;">Vista Previa en Alta Resolución</strong>
@@ -369,7 +440,7 @@
 
         <div class="caption-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <label style="font-size:12px; font-weight:700; color:#94a3b8;">Copy sugerido para acompañar tu publicación (WhatsApp / IG / FB)</label>
+            <label style="font-size:12px; font-weight:700; color:#94a3b8;">Copy sugerido para acompañar tu publicación</label>
             <button type="button" id="btnCopyCaption" class="btn btn-ghost" style="padding:5px 10px; font-size:11.5px;">Copiar texto</button>
           </div>
           <textarea id="socialCaption" rows="4" placeholder="Haz clic en 'Mejorar publicación con IA' para generar un texto persuasivo con hashtags..."></textarea>
@@ -388,11 +459,29 @@
         accentColor: document.getElementById("accentColor"),
         overlayOpacity: document.getElementById("overlayOpacity"),
         overlayVal: document.getElementById("overlayVal"),
+        logoUpload: document.getElementById("logoUpload"),
+        logoPos: document.getElementById("logoPos"),
+        logoSize: document.getElementById("logoSize"),
+        logoSizeVal: document.getElementById("logoSizeVal"),
         tagText: document.getElementById("tagText"),
+        tagShape: document.getElementById("tagShape"),
+        tagSize: document.getElementById("tagSize"),
+        tagSizeVal: document.getElementById("tagSizeVal"),
         titleText: document.getElementById("titleText"),
+        titleSize: document.getElementById("titleSize"),
+        titleSizeVal: document.getElementById("titleSizeVal"),
         bodyText: document.getElementById("bodyText"),
+        bodySize: document.getElementById("bodySize"),
+        bodySizeVal: document.getElementById("bodySizeVal"),
         ctaText: document.getElementById("ctaText"),
+        ctaSize: document.getElementById("ctaSize"),
+        ctaSizeVal: document.getElementById("ctaSizeVal"),
         footerText: document.getElementById("footerText"),
+        extraText: document.getElementById("extraText"),
+        extraPos: document.getElementById("extraPos"),
+        extraSize: document.getElementById("extraSize"),
+        extraSizeVal: document.getElementById("extraSizeVal"),
+        extraColor: document.getElementById("extraColor"),
         textAlignV: document.getElementById("textAlignV"),
         textColor: document.getElementById("textColor"),
         sizeBadge: document.getElementById("sizeBadge"),
@@ -405,6 +494,7 @@
       };
 
       let bgImage = null;
+      let logoImage = null;
 
       function getCSRF() {
         const match = document.cookie.match(/csrftoken=([^;]+)/);
@@ -430,12 +520,13 @@
       }
 
       function roundRect(x, y, w, h, r) {
+        const rr = Math.max(0, Math.min(r, w / 2, h / 2));
         ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
         ctx.closePath();
       }
 
@@ -447,12 +538,16 @@
         }
         els.sizeBadge.textContent = `${W} × ${H} px`;
         els.overlayVal.textContent = els.overlayOpacity.value;
+        els.logoSizeVal.textContent = els.logoSize.value;
+        els.tagSizeVal.textContent = els.tagSize.value;
+        els.titleSizeVal.textContent = els.titleSize.value;
+        els.bodySizeVal.textContent = els.bodySize.value;
+        els.ctaSizeVal.textContent = els.ctaSize.value;
+        els.extraSizeVal.textContent = els.extraSize.value;
 
-        // Fondo base
         ctx.fillStyle = els.bgColor.value;
         ctx.fillRect(0, 0, W, H);
 
-        // Imagen subida en modo cover
         if (bgImage) {
           const scale = Math.max(W / bgImage.width, H / bgImage.height);
           const iw = bgImage.width * scale;
@@ -460,7 +555,6 @@
           ctx.drawImage(bgImage, (W - iw) / 2, (H - ih) / 2, iw, ih);
         }
 
-        // Overlay oscuro para legibilidad
         const op = Number(els.overlayOpacity.value) / 100;
         const grad = ctx.createLinearGradient(0, 0, 0, H);
         grad.addColorStop(0, `rgba(6, 13, 26, ${Math.min(0.95, op * 0.9)})`);
@@ -468,14 +562,29 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
-        // Marco sutil
         const pad = Math.round(W * 0.08);
         const maxW = W - pad * 2;
         const scaleFont = Math.min(W, H) / 1080;
-        const titleSize = Math.round(74 * scaleFont);
-        const bodySize = Math.round(34 * scaleFont);
-        const tagSize = Math.round(24 * scaleFont);
-        const ctaSize = Math.round(30 * scaleFont);
+
+        // Logo
+        if (logoImage) {
+          const targetW = Number(els.logoSize.value) * scaleFont;
+          const targetH = (logoImage.height / logoImage.width) * targetW;
+          const m = Math.round(52 * scaleFont);
+          let lx = (W - targetW) / 2;
+          let ly = m;
+          const pos = els.logoPos.value;
+          if (pos === "top-left") { lx = m; ly = m; }
+          if (pos === "top-right") { lx = W - targetW - m; ly = m; }
+          if (pos === "bottom-left") { lx = m; ly = H - targetH - m; }
+          if (pos === "bottom-right") { lx = W - targetW - m; ly = H - targetH - m; }
+          ctx.drawImage(logoImage, lx, ly, targetW, targetH);
+        }
+
+        const titleSize = Math.round(Number(els.titleSize.value) * scaleFont);
+        const bodySize = Math.round(Number(els.bodySize.value) * scaleFont);
+        const tagSize = Math.round(Number(els.tagSize.value) * scaleFont);
+        const ctaSize = Math.round(Number(els.ctaSize.value) * scaleFont);
 
         const titleFont = `800 ${titleSize}px Inter, sans-serif`;
         const bodyFont = `500 ${bodySize}px Inter, sans-serif`;
@@ -485,11 +594,13 @@
         const titleLines = wrapLines(els.titleText.value, maxW, titleFont);
         const bodyLines = wrapLines(els.bodyText.value, maxW * 0.94, bodyFont);
 
-        const tagH = els.tagText.value.trim() ? tagSize + 28 : 0;
+        const tagPadY = Math.round(tagSize * 0.52);
+        const tagH = els.tagText.value.trim() ? tagSize + tagPadY * 2 : 0;
         const titleH = titleLines.length * (titleSize * 1.16);
         const bodyH = bodyLines.length * (bodySize * 1.38);
-        const ctaH = els.ctaText.value.trim() ? ctaSize + 44 : 0;
-        const gap = Math.round(34 * scaleFont);
+        const ctaPadY = Math.round(ctaSize * 0.65);
+        const ctaH = els.ctaText.value.trim() ? ctaSize + ctaPadY * 2 : 0;
+        const gap = Math.round(32 * scaleFont);
 
         const totalH =
           (tagH ? tagH + gap : 0) +
@@ -498,25 +609,43 @@
           (ctaH ? gap * 1.15 + ctaH : 0);
 
         let curY = (H - totalH) / 2;
-        if (els.textAlignV.value === "top") curY = Math.round(H * 0.12);
-        if (els.textAlignV.value === "bottom") curY = H - totalH - Math.round(H * 0.12);
+        if (els.textAlignV.value === "top") curY = Math.round(H * 0.14);
+        if (els.textAlignV.value === "bottom") curY = H - totalH - Math.round(H * 0.14);
 
         ctx.textAlign = "center";
-        ctx.textBaseline = "top";
+        ctx.textBaseline = "middle";
 
-        // Etiqueta superior
+        // Etiqueta superior corregida y personalizable
         if (tagH) {
           ctx.font = tagFont;
-          const tw = ctx.measureText(els.tagText.value.toUpperCase()).width + 46;
-          roundRect((W - tw) / 2, curY, tw, tagH, 99);
-          ctx.fillStyle = els.accentColor.value;
-          ctx.fill();
-          ctx.fillStyle = "#04101e";
-          ctx.fillText(els.tagText.value.toUpperCase(), W / 2, curY + 14);
+          const label = els.tagText.value.trim().toUpperCase();
+          const tw = ctx.measureText(label).width + Math.round(tagSize * 2.1);
+          const tx = (W - tw) / 2;
+          const shape = els.tagShape.value;
+
+          if (shape !== "none") {
+            let r = 0;
+            if (shape === "pill") r = tagH / 2;
+            if (shape === "rounded") r = Math.round(12 * scaleFont);
+            if (shape === "outline") r = tagH / 2;
+            roundRect(tx, curY, tw, tagH, r);
+            if (shape === "outline") {
+              ctx.lineWidth = Math.max(2, Math.round(3 * scaleFont));
+              ctx.strokeStyle = els.accentColor.value;
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = els.accentColor.value;
+              ctx.fill();
+            }
+          }
+
+          ctx.fillStyle = (shape === "outline" || shape === "none") ? els.accentColor.value : "#04101e";
+          ctx.fillText(label, W / 2, curY + tagH / 2 + 1);
           curY += tagH + gap;
         }
 
         // Título
+        ctx.textBaseline = "top";
         ctx.font = titleFont;
         ctx.fillStyle = els.textColor.value;
         for (const l of titleLines) {
@@ -539,19 +668,37 @@
         if (ctaH) {
           curY += gap * 1.15;
           ctx.font = ctaFont;
-          const bw = Math.min(maxW, ctx.measureText(els.ctaText.value).width + 76);
-          roundRect((W - bw) / 2, curY, bw, ctaH, 20);
+          const bw = Math.min(maxW, ctx.measureText(els.ctaText.value).width + Math.round(ctaSize * 2.4));
+          roundRect((W - bw) / 2, curY, bw, ctaH, Math.round(18 * scaleFont));
           ctx.fillStyle = els.accentColor.value;
           ctx.fill();
+          ctx.textBaseline = "middle";
           ctx.fillStyle = "#04101e";
-          ctx.fillText(els.ctaText.value, W / 2, curY + 22);
+          ctx.fillText(els.ctaText.value, W / 2, curY + ctaH / 2 + 1);
+        }
+
+        // Texto adicional en otra zona
+        if (els.extraText.value.trim()) {
+          const exSize = Math.round(Number(els.extraSize.value) * scaleFont);
+          const m = Math.round(52 * scaleFont);
+          ctx.font = `700 ${exSize}px Inter, sans-serif`;
+          ctx.fillStyle = els.extraColor.value;
+          ctx.textBaseline = "middle";
+          const ep = els.extraPos.value;
+          if (ep === "top-left") { ctx.textAlign = "left"; ctx.fillText(els.extraText.value.trim(), m, m + exSize / 2); }
+          if (ep === "top-center") { ctx.textAlign = "center"; ctx.fillText(els.extraText.value.trim(), W / 2, m + exSize / 2); }
+          if (ep === "top-right") { ctx.textAlign = "right"; ctx.fillText(els.extraText.value.trim(), W - m, m + exSize / 2); }
+          if (ep === "bottom-left") { ctx.textAlign = "left"; ctx.fillText(els.extraText.value.trim(), m, H - m - exSize / 2); }
+          if (ep === "bottom-right") { ctx.textAlign = "right"; ctx.fillText(els.extraText.value.trim(), W - m, H - m - exSize / 2); }
         }
 
         // Pie de página
         if (els.footerText.value.trim()) {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
           ctx.font = `700 ${Math.round(24 * scaleFont)}px Inter, sans-serif`;
           ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-          ctx.fillText(els.footerText.value.trim(), W / 2, H - Math.round(62 * scaleFont));
+          ctx.fillText(els.footerText.value.trim(), W / 2, H - Math.round(56 * scaleFont));
         }
       }
 
@@ -561,28 +708,64 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
-          img.onload = () => {
-            bgImage = img;
-            renderCanvas();
-          };
+          img.onload = () => { bgImage = img; renderCanvas(); };
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
       });
 
-      [
-        els.format,
-        els.bgColor,
-        els.accentColor,
-        els.overlayOpacity,
-        els.tagText,
-        els.titleText,
-        els.bodyText,
-        els.ctaText,
-        els.footerText,
-        els.textAlignV,
-        els.textColor,
-      ].forEach((el) => el.addEventListener("input", renderCanvas));
+      els.logoUpload.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => { logoImage = img; renderCanvas(); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      Object.values(els).forEach((el) => {
+        if (el && (el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA")) {
+          if (el.type !== "file") el.addEventListener("input", renderCanvas);
+        }
+      });
+
+      const aiImgPrompt = document.getElementById("aiImgPrompt");
+      const btnGenImageAI = document.getElementById("btnGenImageAI");
+      const aiImgStatus = document.getElementById("aiImgStatus");
+
+      btnGenImageAI.addEventListener("click", () => {
+        const promptRaw = (aiImgPrompt.value || els.titleText.value || "").trim();
+        if (!promptRaw) {
+          aiImgStatus.textContent = "Escribe una idea o un título primero.";
+          return;
+        }
+        const [W, H] = els.format.value.split("x").map(Number);
+        const ratio = W / H;
+        const reqW = ratio >= 1 ? 768 : Math.max(384, Math.round(768 * ratio));
+        const reqH = ratio >= 1 ? Math.max(384, Math.round(768 / ratio)) : 768;
+        const seed = Math.floor(Math.random() * 100000);
+        const finalPrompt = promptRaw + ", background, clean composition, high quality, no text";
+        const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${reqW}&height=${reqH}&seed=${seed}`;
+
+        btnGenImageAI.disabled = true;
+        aiImgStatus.textContent = "Generando imagen con IA (10-20s)...";
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          bgImage = img;
+          renderCanvas();
+          aiImgStatus.textContent = "Fondo generado. Ajusta el oscurecido si lo necesitas.";
+          btnGenImageAI.disabled = false;
+        };
+        img.onerror = () => {
+          aiImgStatus.textContent = "No se pudo cargar la imagen (espera unos segundos e intenta de nuevo).";
+          btnGenImageAI.disabled = false;
+        };
+        img.src = url;
+      });
 
       els.btnImproveAI.addEventListener("click", async () => {
         els.btnImproveAI.disabled = true;
@@ -590,10 +773,7 @@
         try {
           const res = await fetch("/api/mejorar-copy/", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRFToken": getCSRF(),
-            },
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRF() },
             body: JSON.stringify({
               titulo: els.titleText.value,
               texto: els.bodyText.value,
@@ -607,7 +787,7 @@
           if (data.texto) els.bodyText.value = data.texto;
           if (data.cta) els.ctaText.value = data.cta;
           if (data.caption) els.socialCaption.value = data.caption;
-          els.aiStatus.textContent = "✨ ¡Listo! Texto y copy para redes optimizados.";
+          els.aiStatus.textContent = "Listo: texto y copy optimizados.";
           renderCanvas();
         } catch (err) {
           els.aiStatus.textContent = "No se pudo conectar con el asistente.";
@@ -619,7 +799,7 @@
       els.btnCopyCaption.addEventListener("click", async () => {
         if (!els.socialCaption.value.trim()) return;
         await navigator.clipboard.writeText(els.socialCaption.value);
-        els.btnCopyCaption.textContent = "¡Copiado!";
+        els.btnCopyCaption.textContent = "Copiado!";
         setTimeout(() => (els.btnCopyCaption.textContent = "Copiar texto"), 1800);
       });
 
@@ -630,48 +810,24 @@
         a.click();
       });
 
-      const aiImgPrompt = document.getElementById("aiImgPrompt");
-      const btnGenImageAI = document.getElementById("btnGenImageAI");
-      const aiImgStatus = document.getElementById("aiImgStatus");
-
-      btnGenImageAI.addEventListener("click", () => {
-        const promptRaw = (aiImgPrompt.value || els.titleText.value || "").trim();
-        if (!promptRaw) {
-          aiImgStatus.textContent = "Escribe una idea o un t?tulo primero.";
-          return;
-        }
-        const [W, H] = els.format.value.split("x").map(Number);
-        const ratio = W / H;
-        const reqW = ratio >= 1 ? 768 : Math.max(384, Math.round(768 * ratio));
-        const reqH = ratio >= 1 ? Math.max(384, Math.round(768 / ratio)) : 768;
-        const seed = Math.floor(Math.random() * 100000);
-        const finalPrompt = promptRaw + ", background, clean composition, high quality, no text";
-        const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${reqW}&height=${reqH}&seed=${seed}`;
-
-        btnGenImageAI.disabled = true;
-        aiImgStatus.textContent = "Generando imagen con IA (puede tardar 10-20s)...";
-
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          bgImage = img;
-          renderCanvas();
-          aiImgStatus.textContent = "?? ?Fondo generado! Ajusta el oscurecido si lo necesitas.";
-          btnGenImageAI.disabled = false;
-        };
-        img.onerror = () => {
-          aiImgStatus.textContent = "No se pudo cargar la imagen (espera unos segundos si hiciste otra petici?n reciente).";
-          btnGenImageAI.disabled = false;
-        };
-        img.src = url;
-      });
-
+      window.ACTIVE_PUB_ID = {{ pub.id|default:"null" }};
       const btnSaveToCalendar = document.getElementById("btnSaveToCalendar");
+      {% if pub %}
+        els.titleText.value = "{{ pub.titulo|escapejs }}";
+        els.bodyText.value = "{{ pub.copy_texto|escapejs }}";
+        els.socialCaption.value = "{{ pub.copy_texto|escapejs }}";
+        if (document.getElementById("calRed")) document.getElementById("calRed").value = "{{ pub.red_social|escapejs }}";
+        if (document.getElementById("calPilar")) document.getElementById("calPilar").value = "{{ pub.pilar|escapejs }}";
+        if (document.getElementById("calFecha")) document.getElementById("calFecha").value = "{{ pub.fecha_publicacion|date:'Y-m-d'|default:'' }}";
+        if (document.getElementById("calHora")) document.getElementById("calHora").value = "{{ pub.hora_publicacion|time:'H:i'|default:'09:00' }}";
+        if (btnSaveToCalendar) btnSaveToCalendar.textContent = "Guardar Diseño en esta Campaña";
+      {% endif %}
+
       if (btnSaveToCalendar) {
         btnSaveToCalendar.addEventListener("click", async () => {
           const st = document.getElementById("calStatus");
           btnSaveToCalendar.disabled = true;
-          st.textContent = "Guardando en calendario...";
+          st.textContent = "Guardando imagen en el sistema...";
           try {
             const imgData = canvas.toDataURL("image/jpeg", 0.85);
             const res = await fetch("/api/marketing/guardar/", {
@@ -679,7 +835,7 @@
               headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRF() },
               body: JSON.stringify({
                 pub_id: window.ACTIVE_PUB_ID || null,
-                titulo: els.titleText.value || "Publicaci?n",
+                titulo: els.titleText.value || "Publicación",
                 red_social: document.getElementById("calRed").value,
                 pilar: document.getElementById("calPilar").value,
                 fecha_publicacion: document.getElementById("calFecha").value || null,
@@ -692,33 +848,17 @@
             });
             const data = await res.json();
             if (data.ok) {
-              st.innerHTML = '? Guardado. <a href="/marketing/" style="color:#38bdf8;">Ver en Calendario ?</a>';
+              st.innerHTML = 'Guardado correctamente. <a href="/marketing/" style="color:#38bdf8; text-decoration:underline;">Ver en Marketing</a>';
             } else {
               st.textContent = "Error: " + (data.error || "no se pudo guardar");
             }
           } catch (err) {
-            st.textContent = "Error de conexi?n al guardar.";
+            st.textContent = "Error de conexión al guardar.";
           } finally {
             btnSaveToCalendar.disabled = false;
           }
         });
       }
-
-      window.ACTIVE_PUB_ID = {{ pub.id|default:"null" }};
-      {% if pub %}
-        els.titleText.value = "{{ pub.titulo|escapejs }}";
-        els.bodyText.value = "{{ pub.copy_texto|escapejs }}";
-        els.socialCaption.value = "{{ pub.copy_texto|escapejs }}";
-        const rSel = document.getElementById("calRed");
-        const pSel = document.getElementById("calPilar");
-        const fIn = document.getElementById("calFecha");
-        const hIn = document.getElementById("calHora");
-        if (rSel) rSel.value = "{{ pub.red_social|escapejs }}";
-        if (pSel) pSel.value = "{{ pub.pilar|escapejs }}";
-        if (fIn) fIn.value = "{{ pub.fecha_publicacion|date:'Y-m-d'|default:'' }}";
-        if (hIn) hIn.value = "{{ pub.hora_publicacion|time:'H:i'|default:'09:00' }}";
-        if (btnSaveToCalendar) btnSaveToCalendar.textContent = "?? Guardar Dise?o en esta Campa?a";
-      {% endif %}
 
       renderCanvas();
     </script>
