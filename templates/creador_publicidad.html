@@ -1,0 +1,594 @@
+﻿<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estudio de Publicidad | Soluciones Tecnológicas</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-dark: #060d1a;
+        --bg-surface: #0f172a;
+        --accent-cyan: #0ea5e9;
+        --accent-emerald: #10b981;
+        --text-light: #f8fafc;
+        --text-gray: #94a3b8;
+        --border: rgba(255, 255, 255, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", sans-serif;
+      }
+
+      body {
+        background: var(--bg-dark);
+        color: var(--text-light);
+        min-height: 100vh;
+      }
+
+      .topbar {
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 4%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .topbar-brand {
+        font-weight: 800;
+        font-size: 16px;
+      }
+
+      .topbar-brand span {
+        color: var(--accent-cyan);
+      }
+
+      .btn {
+        padding: 9px 14px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .btn-cyan {
+        background: var(--accent-cyan);
+        color: #04101e;
+      }
+
+      .btn-emerald {
+        background: var(--accent-emerald);
+        color: #041e14;
+      }
+
+      .btn-ai {
+        background: linear-gradient(135deg, #6366f1, #0ea5e9);
+        color: #ffffff;
+      }
+
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-light);
+        border: 1px solid var(--border);
+      }
+
+      .studio-grid {
+        display: grid;
+        grid-template-columns: 400px minmax(0, 1fr);
+        gap: 24px;
+        padding: 20px 4%;
+        align-items: start;
+      }
+
+      .panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+      }
+
+      .panel h2 {
+        font-size: 16px;
+        margin-bottom: 12px;
+        color: #ffffff;
+      }
+
+      .field {
+        margin-bottom: 12px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-gray);
+        margin-bottom: 4px;
+      }
+
+      input[type="text"],
+      input[type="file"],
+      input[type="range"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 9px;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        color: #ffffff;
+        font-size: 13px;
+        outline: none;
+      }
+
+      input[type="color"] {
+        width: 100%;
+        height: 36px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg-dark);
+        padding: 2px;
+        cursor: pointer;
+      }
+
+      .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .ai-box {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.35);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 14px;
+      }
+
+      .ai-box label {
+        color: #c7d2fe;
+      }
+
+      .preview-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .canvas-stage {
+        width: 100%;
+        min-height: 460px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at center, #13203b 0%, #060d1a 100%);
+        border: 1px dashed rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        padding: 18px;
+        overflow: hidden;
+      }
+
+      #adCanvas {
+        max-width: 100%;
+        max-height: 68vh;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      }
+
+      .caption-box {
+        width: 100%;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      @media (max-width: 960px) {
+        .studio-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-brand">
+        ESTUDIO DE <span>PUBLICIDAD</span> · WhatsApp &amp; RRSS
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost">← Volver al Dashboard</a>
+      </div>
+    </header>
+
+    <main class="studio-grid">
+      <!-- CONTROLES -->
+      <aside class="panel">
+        <h2>1. Formato y Fondo</h2>
+        <div class="field">
+          <label>Tamaño ideal según plataforma</label>
+          <select id="formatSelect">
+            <option value="1080x1920">Estado de WhatsApp / Stories (1080 × 1920)</option>
+            <option value="1080x1080" selected>Post Cuadrado IG / FB / WA (1080 × 1080)</option>
+            <option value="1080x1350">Post Vertical Instagram / FB (1080 × 1350)</option>
+            <option value="1200x630">Horizontal FB / LinkedIn / Web (1200 × 630)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Subir Imagen de Fondo (PNG / JPG)</label>
+          <input type="file" id="bgUpload" accept="image/*" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Color de fondo base</label>
+            <input type="color" id="bgColor" value="#0b1324" />
+          </div>
+          <div class="field">
+            <label>Color de acento / botón</label>
+            <input type="color" id="accentColor" value="#0ea5e9" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Oscurecer imagen para legibilidad (<span id="overlayVal">55</span>%)</label>
+          <input type="range" id="overlayOpacity" min="0" max="90" value="55" />
+        </div>
+
+        <h2>2. Textos y Asistente IA</h2>
+        <div class="ai-box">
+          <div class="field" style="margin-bottom: 8px;">
+            <label>Objetivo / Estilo para la IA</label>
+            <select id="aiTone">
+              <option value="venta">Enfoque Venta Directa (AIDA)</option>
+              <option value="urgencia">Oferta y Urgencia</option>
+              <option value="autoridad">Corporativo y Autoridad</option>
+              <option value="whatsapp">Cercano para WhatsApp</option>
+            </select>
+          </div>
+          <button type="button" id="btnImproveAI" class="btn btn-ai" style="width: 100%;">
+            ✨ Mejorar publicación con IA
+          </button>
+          <small id="aiStatus" style="display:block; margin-top:6px; font-size:11px; color:#a5b4fc;"></small>
+        </div>
+
+        <div class="field">
+          <label>Etiqueta superior (opcional)</label>
+          <input type="text" id="tagText" value="SOLUCIÓN EMPRESARIAL" />
+        </div>
+
+        <div class="field">
+          <label>Título principal</label>
+          <input type="text" id="titleText" value="Protege y optimiza tu empresa hoy" />
+        </div>
+
+        <div class="field">
+          <label>Texto / Propuesta de valor</label>
+          <textarea id="bodyText" rows="3">Implementamos tecnología, ciberseguridad y procesos eficientes para reducir costos y aumentar ventas.</textarea>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Botón / Llamado (CTA)</label>
+            <input type="text" id="ctaText" value="Escríbenos por WhatsApp" />
+          </div>
+          <div class="field">
+            <label>Pie / Contacto</label>
+            <input type="text" id="footerText" value="solucioneshc.com" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Alineación vertical</label>
+            <select id="textAlignV">
+              <option value="center" selected>Centro</option>
+              <option value="top">Arriba</option>
+              <option value="bottom">Abajo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Color del texto</label>
+            <input type="color" id="textColor" value="#ffffff" />
+          </div>
+        </div>
+
+        <button type="button" id="btnDownload" class="btn btn-emerald" style="width: 100%; padding: 12px; font-size: 14px;">
+          ⬇ Descargar Imagen PNG Lista
+        </button>
+      </aside>
+
+      <!-- VISTA PREVIA -->
+      <section class="panel preview-wrap">
+        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <strong style="font-size: 14px;">Vista Previa en Alta Resolución</strong>
+          <span id="sizeBadge" style="font-size: 12px; color: #38bdf8; font-weight: 700;">1080 × 1080 px</span>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="adCanvas" width="1080" height="1080"></canvas>
+        </div>
+
+        <div class="caption-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="font-size:12px; font-weight:700; color:#94a3b8;">Copy sugerido para acompañar tu publicación (WhatsApp / IG / FB)</label>
+            <button type="button" id="btnCopyCaption" class="btn btn-ghost" style="padding:5px 10px; font-size:11.5px;">Copiar texto</button>
+          </div>
+          <textarea id="socialCaption" rows="4" placeholder="Haz clic en 'Mejorar publicación con IA' para generar un texto persuasivo con hashtags..."></textarea>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const canvas = document.getElementById("adCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const els = {
+        format: document.getElementById("formatSelect"),
+        bgUpload: document.getElementById("bgUpload"),
+        bgColor: document.getElementById("bgColor"),
+        accentColor: document.getElementById("accentColor"),
+        overlayOpacity: document.getElementById("overlayOpacity"),
+        overlayVal: document.getElementById("overlayVal"),
+        tagText: document.getElementById("tagText"),
+        titleText: document.getElementById("titleText"),
+        bodyText: document.getElementById("bodyText"),
+        ctaText: document.getElementById("ctaText"),
+        footerText: document.getElementById("footerText"),
+        textAlignV: document.getElementById("textAlignV"),
+        textColor: document.getElementById("textColor"),
+        sizeBadge: document.getElementById("sizeBadge"),
+        aiTone: document.getElementById("aiTone"),
+        btnImproveAI: document.getElementById("btnImproveAI"),
+        aiStatus: document.getElementById("aiStatus"),
+        socialCaption: document.getElementById("socialCaption"),
+        btnCopyCaption: document.getElementById("btnCopyCaption"),
+        btnDownload: document.getElementById("btnDownload"),
+      };
+
+      let bgImage = null;
+
+      function getCSRF() {
+        const match = document.cookie.match(/csrftoken=([^;]+)/);
+        return match ? match[1] : "";
+      }
+
+      function wrapLines(text, maxWidth, font) {
+        ctx.font = font;
+        const words = (text || "").split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = "";
+        for (const w of words) {
+          const test = line ? line + " " + w : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function renderCanvas() {
+        const [W, H] = els.format.value.split("x").map(Number);
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+        }
+        els.sizeBadge.textContent = `${W} × ${H} px`;
+        els.overlayVal.textContent = els.overlayOpacity.value;
+
+        // Fondo base
+        ctx.fillStyle = els.bgColor.value;
+        ctx.fillRect(0, 0, W, H);
+
+        // Imagen subida en modo cover
+        if (bgImage) {
+          const scale = Math.max(W / bgImage.width, H / bgImage.height);
+          const iw = bgImage.width * scale;
+          const ih = bgImage.height * scale;
+          ctx.drawImage(bgImage, (W - iw) / 2, (H - ih) / 2, iw, ih);
+        }
+
+        // Overlay oscuro para legibilidad
+        const op = Number(els.overlayOpacity.value) / 100;
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, `rgba(6, 13, 26, ${Math.min(0.95, op * 0.9)})`);
+        grad.addColorStop(1, `rgba(6, 13, 26, ${Math.min(0.98, op * 1.15)})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Marco sutil
+        const pad = Math.round(W * 0.08);
+        const maxW = W - pad * 2;
+        const scaleFont = Math.min(W, H) / 1080;
+        const titleSize = Math.round(74 * scaleFont);
+        const bodySize = Math.round(34 * scaleFont);
+        const tagSize = Math.round(24 * scaleFont);
+        const ctaSize = Math.round(30 * scaleFont);
+
+        const titleFont = `800 ${titleSize}px Inter, sans-serif`;
+        const bodyFont = `500 ${bodySize}px Inter, sans-serif`;
+        const tagFont = `800 ${tagSize}px Inter, sans-serif`;
+        const ctaFont = `800 ${ctaSize}px Inter, sans-serif`;
+
+        const titleLines = wrapLines(els.titleText.value, maxW, titleFont);
+        const bodyLines = wrapLines(els.bodyText.value, maxW * 0.94, bodyFont);
+
+        const tagH = els.tagText.value.trim() ? tagSize + 28 : 0;
+        const titleH = titleLines.length * (titleSize * 1.16);
+        const bodyH = bodyLines.length * (bodySize * 1.38);
+        const ctaH = els.ctaText.value.trim() ? ctaSize + 44 : 0;
+        const gap = Math.round(34 * scaleFont);
+
+        const totalH =
+          (tagH ? tagH + gap : 0) +
+          titleH +
+          (bodyH ? gap * 0.7 + bodyH : 0) +
+          (ctaH ? gap * 1.15 + ctaH : 0);
+
+        let curY = (H - totalH) / 2;
+        if (els.textAlignV.value === "top") curY = Math.round(H * 0.12);
+        if (els.textAlignV.value === "bottom") curY = H - totalH - Math.round(H * 0.12);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+
+        // Etiqueta superior
+        if (tagH) {
+          ctx.font = tagFont;
+          const tw = ctx.measureText(els.tagText.value.toUpperCase()).width + 46;
+          roundRect((W - tw) / 2, curY, tw, tagH, 99);
+          ctx.fillStyle = els.accentColor.value;
+          ctx.fill();
+          ctx.fillStyle = "#04101e";
+          ctx.fillText(els.tagText.value.toUpperCase(), W / 2, curY + 14);
+          curY += tagH + gap;
+        }
+
+        // Título
+        ctx.font = titleFont;
+        ctx.fillStyle = els.textColor.value;
+        for (const l of titleLines) {
+          ctx.fillText(l, W / 2, curY);
+          curY += titleSize * 1.16;
+        }
+
+        // Cuerpo
+        if (bodyLines.length) {
+          curY += gap * 0.7;
+          ctx.font = bodyFont;
+          ctx.fillStyle = "rgba(241, 245, 249, 0.92)";
+          for (const l of bodyLines) {
+            ctx.fillText(l, W / 2, curY);
+            curY += bodySize * 1.38;
+          }
+        }
+
+        // Botón CTA
+        if (ctaH) {
+          curY += gap * 1.15;
+          ctx.font = ctaFont;
+          const bw = Math.min(maxW, ctx.measureText(els.ctaText.value).width + 76);
+          roundRect((W - bw) / 2, curY, bw, ctaH, 20);
+          ctx.fillStyle = els.accentColor.value;
+          ctx.fill();
+          ctx.fillStyle = "#04101e";
+          ctx.fillText(els.ctaText.value, W / 2, curY + 22);
+        }
+
+        // Pie de página
+        if (els.footerText.value.trim()) {
+          ctx.font = `700 ${Math.round(24 * scaleFont)}px Inter, sans-serif`;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.fillText(els.footerText.value.trim(), W / 2, H - Math.round(62 * scaleFont));
+        }
+      }
+
+      els.bgUpload.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            bgImage = img;
+            renderCanvas();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      [
+        els.format,
+        els.bgColor,
+        els.accentColor,
+        els.overlayOpacity,
+        els.tagText,
+        els.titleText,
+        els.bodyText,
+        els.ctaText,
+        els.footerText,
+        els.textAlignV,
+        els.textColor,
+      ].forEach((el) => el.addEventListener("input", renderCanvas));
+
+      els.btnImproveAI.addEventListener("click", async () => {
+        els.btnImproveAI.disabled = true;
+        els.aiStatus.textContent = "Optimizando texto con IA...";
+        try {
+          const res = await fetch("/api/mejorar-copy/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCSRF(),
+            },
+            body: JSON.stringify({
+              titulo: els.titleText.value,
+              texto: els.bodyText.value,
+              cta: els.ctaText.value,
+              tono: els.aiTone.value,
+              formato: els.format.value,
+            }),
+          });
+          const data = await res.json();
+          if (data.titulo) els.titleText.value = data.titulo;
+          if (data.texto) els.bodyText.value = data.texto;
+          if (data.cta) els.ctaText.value = data.cta;
+          if (data.caption) els.socialCaption.value = data.caption;
+          els.aiStatus.textContent = "✨ ¡Listo! Texto y copy para redes optimizados.";
+          renderCanvas();
+        } catch (err) {
+          els.aiStatus.textContent = "No se pudo conectar con el asistente.";
+        } finally {
+          els.btnImproveAI.disabled = false;
+        }
+      });
+
+      els.btnCopyCaption.addEventListener("click", async () => {
+        if (!els.socialCaption.value.trim()) return;
+        await navigator.clipboard.writeText(els.socialCaption.value);
+        els.btnCopyCaption.textContent = "¡Copiado!";
+        setTimeout(() => (els.btnCopyCaption.textContent = "Copiar texto"), 1800);
+      });
+
+      els.btnDownload.addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.download = `publicidad-${els.format.value}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      });
+
+      renderCanvas();
+    </script>
+  </body>
+</html>

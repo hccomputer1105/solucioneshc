@@ -574,3 +574,79 @@ def evaluacion_proyectos_view(request, eval_id=None):
         "evaluaciones": evaluaciones,
         "ev": evaluacion_activa,
     })
+
+
+@login_required(login_url="/login/")
+def creador_publicidad_view(request):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    return render(request, "creador_publicidad.html")
+
+
+@login_required(login_url="/login/")
+def api_mejorar_copy(request):
+    import json
+    if request.method != "POST":
+        return JsonResponse({"error": "M?todo no permitido"}, status=405)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except Exception:
+        payload = {}
+
+    titulo = (payload.get("titulo") or "Soluciones tecnol?gicas a tu medida").strip()
+    texto = (payload.get("texto") or "Optimizamos tus procesos y protegemos tu operaci?n.").strip()
+    cta = (payload.get("cta") or "Escr?benos por WhatsApp").strip()
+    tono = payload.get("tono", "venta")
+
+    if tono == "urgencia":
+        new_titulo = f"?Aprovecha hoy! {titulo}" if not titulo.startswith("?") else titulo
+        new_texto = f"Cupos limitados esta semana. {texto}"
+        new_cta = "Solicitar ahora por WhatsApp"
+        caption = (
+            f"?? {new_titulo}\n\n"
+            f"{new_texto}\n\n"
+            f"? No dejes pasar esta oportunidad. Da el siguiente paso hoy mismo.\n"
+            f"?? {new_cta}\n\n"
+            f"#Tecnologia #Oferta #Negocios #SolucionesHC #WhatsApp"
+        )
+    elif tono == "autoridad":
+        new_titulo = f"{titulo.rstrip('.')}: est?ndar profesional"
+        new_texto = f"Respaldo t?cnico real para empresas exigentes. {texto}"
+        new_cta = "Agendar asesor?a ejecutiva"
+        caption = (
+            f"?? {new_titulo}\n\n"
+            f"{new_texto}\n\n"
+            f"Trabajamos con metodolog?a comprobada para garantizar continuidad, seguridad y resultados medibles.\n"
+            f"?? {new_cta}\n\n"
+            f"#Innovacion #Empresas #Consultoria #Ciberseguridad #SolucionesHC"
+        )
+    elif tono == "whatsapp":
+        new_titulo = f"?Listo para mejorar? {titulo}"
+        new_texto = f"Te ayudamos paso a paso, sin complicaciones. {texto}"
+        new_cta = "Resp?ndenos este estado"
+        caption = (
+            f"?? ?Hola! {titulo}\n\n"
+            f"{texto}\n\n"
+            f"?? Si te interesa conocer m?s, resp?ndenos este mensaje y te asesoramos en minutos.\n"
+            f"#SolucionesHC #AtencionDirecta #Servicios"
+        )
+    else:
+        new_titulo = f"Impulsa tus resultados: {titulo}" if len(titulo) < 42 else titulo
+        new_texto = f"Ahorra tiempo y vende m?s. {texto}"
+        new_cta = "Cotiza gratis por WhatsApp"
+        caption = (
+            f"? {new_titulo}\n\n"
+            f"{new_texto}\n\n"
+            f"? Atenci?n personalizada\n"
+            f"? Soluciones adaptadas a tu presupuesto\n\n"
+            f"?? {new_cta}\n\n"
+            f"#Emprendimiento #Negocios #Tecnologia #SolucionesHC #MarketingDigital"
+        )
+
+    return JsonResponse({
+        "titulo": new_titulo[:90],
+        "texto": new_texto[:220],
+        "cta": new_cta[:40],
+        "caption": caption,
+    })
