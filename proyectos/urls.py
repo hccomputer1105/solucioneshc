@@ -1,3 +1,4 @@
+from .views import creador_publicidad_view, api_mejorar_copy
 from django.urls import path
 from . import views
 
