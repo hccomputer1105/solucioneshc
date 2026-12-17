@@ -51,6 +51,9 @@
       }
       .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      input[type="date"], input[type="time"] { color-scheme: dark; cursor: pointer; }
+      input[type="date"]::-webkit-calendar-picker-indicator,
+      input[type="time"]::-webkit-calendar-picker-indicator { cursor: pointer; filter: brightness(1.4); }
 
       .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
       .pub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
@@ -148,8 +151,8 @@
               </div>
             </div>
             <div class="row-2">
-              <div class="field"><label>Fecha</label><input type="date" name="fecha_publicacion" /></div>
-              <div class="field"><label>Hora</label><input type="time" name="hora_publicacion" /></div>
+              <div class="field"><label>Fecha</label><input type="date" name="fecha_publicacion" onclick="try{this.showPicker()}catch(e){}" /></div>
+              <div class="field"><label>Hora</label><input type="time" name="hora_publicacion" onclick="try{this.showPicker()}catch(e){}" /></div>
             </div>
             <div class="field">
               <label>Estado</label>
@@ -192,9 +195,12 @@
             {% for pub in publicaciones %}
             <article class="pub-card">
               {% if pub.imagen_base64 %}
-                <img src="{{ pub.imagen_base64 }}" alt="{{ pub.titulo }}" class="pub-img" />
+                <img id="pub-img-{{ pub.id }}" src="{{ pub.imagen_base64 }}" alt="{{ pub.titulo }}" class="pub-img" />
               {% else %}
-                <div class="pub-img" style="display:flex; align-items:center; justify-content:center; color:#64748b; font-size:12px;">Sin imagen adjunta</div>
+                <div class="pub-img" style="display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center; color:#94a3b8; font-size:12px;">
+                  <span>Sin imagen adjunta</span>
+                  <a href="{% url 'creador_publicidad' %}?pub_id={{ pub.id }}" class="btn btn-emerald" style="padding:8px 14px;">?? Crear Dise?o para esta Campa?a</a>
+                </div>
               {% endif %}
               <div class="pub-body">
                 <div class="badges">
@@ -219,9 +225,14 @@
                 <div style="display:flex; gap:6px; margin-top:auto; flex-wrap:wrap;">
                   <button type="button" class="btn btn-cyan" style="flex:1;"
                     onclick="abrirSeguimiento('{{ pub.id }}','{{ pub.titulo|escapejs }}','{{ pub.estado }}','{{ pub.red_social }}','{{ pub.fecha_publicacion|date:"Y-m-d"|default:"" }}','{{ pub.hora_publicacion|time:"H:i"|default:"" }}','{{ pub.copy_texto|escapejs }}','{{ pub.alcance }}','{{ pub.interacciones }}','{{ pub.clics_whatsapp }}','{{ pub.notas_seguimiento|escapejs }}')">
-                    Editar / Seguimiento
+                    Editar
+                  </button>
+                  <button type="button" class="btn btn-emerald"
+                    onclick="compartirCampana('{{ pub.id }}','{{ pub.titulo|escapejs }}','{{ pub.copy_texto|escapejs }}', {{ pub.imagen_base64|yesno:'true,false' }})">
+                    Compartir
                   </button>
                   {% if pub.imagen_base64 %}
+                    <a href="{% url 'creador_publicidad' %}?pub_id={{ pub.id }}" class="btn btn-ghost" title="Cambiar dise?o">Dise?o</a>
                     <a href="{{ pub.imagen_base64 }}" download="post-{{ pub.id }}.png" class="btn btn-ghost">PNG</a>
                   {% endif %}
                   <a href="{% url 'eliminar_publicacion_marketing' pub.id %}" class="btn btn-danger" onclick="return confirm('¿Eliminar esta publicación?');">×</a>
@@ -269,8 +280,8 @@
             </div>
           </div>
           <div class="row-2">
-            <div class="field"><label>Fecha</label><input type="date" name="fecha_publicacion" id="seg-fecha" /></div>
-            <div class="field"><label>Hora</label><input type="time" name="hora_publicacion" id="seg-hora" /></div>
+            <div class="field"><label>Fecha</label><input type="date" name="fecha_publicacion" id="seg-fecha" onclick="try{this.showPicker()}catch(e){}" /></div>
+            <div class="field"><label>Hora</label><input type="time" name="hora_publicacion" id="seg-hora" onclick="try{this.showPicker()}catch(e){}" /></div>
           </div>
           <div class="field"><label>Copy</label><textarea name="copy_texto" id="seg-copy" rows="3"></textarea></div>
           <div class="row-3">
@@ -301,6 +312,31 @@
         document.getElementById("seg-wa").value = wa;
         document.getElementById("seg-notas").value = notas;
         document.getElementById("segModal").classList.add("open");
+      }
+
+      async function compartirCampana(id, titulo, copy, tieneImagen) {
+        const texto = [titulo, copy].filter(Boolean).join("\n\n");
+        try {
+          if (navigator.share) {
+            const shareData = { title: titulo, text: texto };
+            if (tieneImagen && navigator.canShare) {
+              const imgEl = document.getElementById("pub-img-" + id);
+              if (imgEl && imgEl.src) {
+                const res = await fetch(imgEl.src);
+                const blob = await res.blob();
+                const file = new File([blob], "campana-" + id + ".jpg", { type: blob.type || "image/jpeg" });
+                if (navigator.canShare({ files: [file] })) {
+                  shareData.files = [file];
+                }
+              }
+            }
+            await navigator.share(shareData);
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+        window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
       }
     </script>
   </body>

@@ -651,6 +651,7 @@
               method: "POST",
               headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRF() },
               body: JSON.stringify({
+                pub_id: window.ACTIVE_PUB_ID || null,
                 titulo: els.titleText.value || "Publicaci?n",
                 red_social: document.getElementById("calRed").value,
                 pilar: document.getElementById("calPilar").value,
@@ -675,6 +676,22 @@
           }
         });
       }
+
+      window.ACTIVE_PUB_ID = {{ pub.id|default:"null" }};
+      {% if pub %}
+        els.titleText.value = "{{ pub.titulo|escapejs }}";
+        els.bodyText.value = "{{ pub.copy_texto|escapejs }}";
+        els.socialCaption.value = "{{ pub.copy_texto|escapejs }}";
+        const rSel = document.getElementById("calRed");
+        const pSel = document.getElementById("calPilar");
+        const fIn = document.getElementById("calFecha");
+        const hIn = document.getElementById("calHora");
+        if (rSel) rSel.value = "{{ pub.red_social|escapejs }}";
+        if (pSel) pSel.value = "{{ pub.pilar|escapejs }}";
+        if (fIn) fIn.value = "{{ pub.fecha_publicacion|date:'Y-m-d'|default:'' }}";
+        if (hIn) hIn.value = "{{ pub.hora_publicacion|time:'H:i'|default:'09:00' }}";
+        if (btnSaveToCalendar) btnSaveToCalendar.textContent = "?? Guardar Dise?o en esta Campa?a";
+      {% endif %}
 
       renderCanvas();
     </script>

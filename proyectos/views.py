@@ -580,7 +580,12 @@ def evaluacion_proyectos_view(request, eval_id=None):
 def creador_publicidad_view(request):
     if not request.user.is_staff:
         return redirect("dashboard")
-    return render(request, "creador_publicidad.html")
+    from .models import PublicacionMarketing
+    pub = None
+    pub_id = request.GET.get("pub_id")
+    if pub_id and str(pub_id).isdigit():
+        pub = PublicacionMarketing.objects.filter(id=int(pub_id)).first()
+    return render(request, "creador_publicidad.html", {"pub": pub})
 
 
 @login_required(login_url="/login/")
@@ -728,6 +733,22 @@ def api_guardar_publicacion_marketing(request):
 
     try:
         data = json.loads(request.body.decode("utf-8"))
+        pub_id = data.get("pub_id")
+        if pub_id and str(pub_id).isdigit():
+            pub = PublicacionMarketing.objects.filter(id=int(pub_id)).first()
+            if pub:
+                pub.titulo = (data.get("titulo") or pub.titulo).strip()[:160]
+                pub.pilar = data.get("pilar") or pub.pilar
+                pub.red_social = data.get("red_social") or pub.red_social
+                pub.fecha_publicacion = data.get("fecha_publicacion") or pub.fecha_publicacion
+                pub.hora_publicacion = data.get("hora_publicacion") or pub.hora_publicacion
+                pub.copy_texto = (data.get("copy_texto") or pub.copy_texto).strip()
+                pub.formato = (data.get("formato") or pub.formato).strip()
+                if data.get("imagen_base64"):
+                    pub.imagen_base64 = data.get("imagen_base64").strip()
+                pub.save()
+                return JsonResponse({"ok": True, "id": pub.id, "updated": True})
+
         pub = PublicacionMarketing.objects.create(
             titulo=(data.get("titulo") or "Dise?o desde Estudio").strip()[:160],
             pilar=data.get("pilar", "Venta"),
@@ -739,7 +760,7 @@ def api_guardar_publicacion_marketing(request):
             imagen_base64=(data.get("imagen_base64") or "").strip(),
             estado=data.get("estado", "Programada"),
         )
-        return JsonResponse({"ok": True, "id": pub.id})
+        return JsonResponse({"ok": True, "id": pub.id, "updated": False})
     except Exception as e:
         return JsonResponse({"ok": False, "error": str(e)}, status=400)
 
