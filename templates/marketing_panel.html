@@ -1,0 +1,307 @@
+﻿<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Centro de Marketing y Calendario | Soluciones Tecnológicas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg-dark: #060d1a;
+        --bg-surface: #0f172a;
+        --accent-cyan: #0ea5e9;
+        --accent-emerald: #10b981;
+        --accent-amber: #f59e0b;
+        --text-light: #f8fafc;
+        --text-gray: #94a3b8;
+        --border: rgba(255, 255, 255, 0.1);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+      body { background: var(--bg-dark); color: var(--text-light); min-height: 100vh; }
+      .topbar {
+        background: var(--bg-surface); border-bottom: 1px solid var(--border);
+        padding: 14px 4%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      }
+      .brand { font-weight: 800; font-size: 16px; }
+      .brand span { color: var(--accent-cyan); }
+      .btn {
+        padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; border: none;
+        cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      }
+      .btn-cyan { background: var(--accent-cyan); color: #04101e; }
+      .btn-emerald { background: var(--accent-emerald); color: #041e14; }
+      .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text-light); border: 1px solid var(--border); }
+      .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+      .wrap { padding: 22px 4%; display: flex; flex-direction: column; gap: 20px; }
+      .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+      .kpi-card {
+        background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px;
+      }
+      .kpi-card span { font-size: 11.5px; color: var(--text-gray); display: block; margin-bottom: 4px; }
+      .kpi-card strong { font-size: 24px; color: #ffffff; }
+
+      .layout { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 20px; align-items: start; }
+      .panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+      .field { margin-bottom: 10px; }
+      .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-gray); margin-bottom: 4px; }
+      input, select, textarea {
+        width: 100%; padding: 8px 10px; border-radius: 8px; background: var(--bg-dark);
+        border: 1px solid var(--border); color: #fff; font-size: 12.5px; outline: none;
+      }
+      .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+      .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+      .pub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+      .pub-card {
+        background: var(--bg-dark); border: 1px solid var(--border); border-radius: 14px;
+        overflow: hidden; display: flex; flex-direction: column;
+      }
+      .pub-img {
+        width: 100%; height: 195px; object-fit: cover; background: #0b1324; display: block;
+        border-bottom: 1px solid var(--border);
+      }
+      .pub-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+      .badge { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+      .b-red { background: rgba(14,165,233,0.18); color: #38bdf8; }
+      .b-est-Publicada { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+      .b-est-Programada { background: rgba(245,158,11,0.2); color: #fcd34d; }
+      .b-est-Idea { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+      .b-est-Pausada { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+      .metrics-mini {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; text-align: center;
+        background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 9px; padding: 7px;
+      }
+      .metrics-mini span { font-size: 10px; color: var(--text-gray); display: block; }
+      .metrics-mini strong { font-size: 13px; color: #fff; }
+
+      .modal-bg {
+        display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200;
+        align-items: center; justify-content: center; padding: 16px;
+      }
+      .modal-bg.open { display: flex; }
+      .modal {
+        background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px;
+        padding: 20px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+      }
+      @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">CENTRO DE <span>MARKETING</span> · Estrategia &amp; Calendario</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="{% url 'creador_publicidad' %}" class="btn btn-emerald">+ Crear Diseño en Estudio</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost">← Volver al Dashboard</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      {% if mensaje %}
+      <div style="padding:11px 14px; border-radius:10px; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; font-size:13px;">
+        {{ mensaje }}
+      </div>
+      {% endif %}
+
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card"><span>Total en Plan</span><strong>{{ resumen.total }}</strong></div>
+        <div class="kpi-card"><span>Programadas</span><strong style="color:#fcd34d;">{{ resumen.programadas }}</strong></div>
+        <div class="kpi-card"><span>Publicadas</span><strong style="color:#6ee7b7;">{{ resumen.publicadas }}</strong></div>
+        <div class="kpi-card"><span>Alcance Total</span><strong style="color:#38bdf8;">{{ resumen.alcance_total }}</strong></div>
+        <div class="kpi-card"><span>Interacciones</span><strong>{{ resumen.interacciones_total }}</strong></div>
+        <div class="kpi-card"><span>Clics / Leads WhatsApp</span><strong style="color:#22c55e;">{{ resumen.leads_wa }}</strong></div>
+      </section>
+
+      <div class="layout">
+        <!-- NUEVA IDEA / ESTRATEGIA -->
+        <aside class="panel">
+          <h2 style="font-size:16px; margin-bottom:4px;">Agendar Estrategia Manual</h2>
+          <p style="font-size:12px; color:var(--text-gray); margin-bottom:14px;">O diseña la imagen en el Estudio y envíala directo aquí.</p>
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="crear_publicacion" />
+            <div class="field"><label>Título de la campaña *</label><input type="text" name="titulo" required placeholder="Ej: Promo Auditoría Express" /></div>
+            <div class="row-2">
+              <div class="field">
+                <label>Red Social</label>
+                <select name="red_social">
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Instagram" selected>Instagram</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="LinkedIn">LinkedIn</option>
+                  <option value="TikTok">TikTok</option>
+                  <option value="Multiple">Múltiples</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Pilar</label>
+                <select name="pilar">
+                  <option value="Venta">Venta Directa</option>
+                  <option value="Educativo">Educativo</option>
+                  <option value="Autoridad">Autoridad</option>
+                  <option value="Oferta">Oferta / Urgencia</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Fecha</label><input type="date" name="fecha_publicacion" /></div>
+              <div class="field"><label>Hora</label><input type="time" name="hora_publicacion" /></div>
+            </div>
+            <div class="field">
+              <label>Estado</label>
+              <select name="estado">
+                <option value="Idea">Idea / Estrategia</option>
+                <option value="Programada" selected>Programada</option>
+                <option value="Publicada">Publicada</option>
+              </select>
+            </div>
+            <div class="field"><label>Copy / Texto de la publicación</label><textarea name="copy_texto" rows="3" placeholder="Texto persuasivo + hashtags..."></textarea></div>
+            <div class="field"><label>Notas estratégicas</label><input type="text" name="notas_seguimiento" placeholder="Ej: Publicar antes del mediodía" /></div>
+            <button type="submit" class="btn btn-cyan" style="width:100%;">+ Guardar en Calendario</button>
+          </form>
+        </aside>
+
+        <!-- CALENDARIO Y SEGUIMIENTO -->
+        <section class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h2 style="font-size:17px;">Calendario de Publicaciones y Seguimiento</h2>
+            <form method="GET" class="filters" style="margin:0;">
+              <select name="estado" onchange="this.form.submit()" style="width:auto;">
+                <option value="">Todos los estados</option>
+                <option value="Idea" {% if estado_filtro == "Idea" %}selected{% endif %}>Idea</option>
+                <option value="Programada" {% if estado_filtro == "Programada" %}selected{% endif %}>Programada</option>
+                <option value="Publicada" {% if estado_filtro == "Publicada" %}selected{% endif %}>Publicada</option>
+                <option value="Pausada" {% if estado_filtro == "Pausada" %}selected{% endif %}>Pausada</option>
+              </select>
+              <select name="red" onchange="this.form.submit()" style="width:auto;">
+                <option value="">Todas las redes</option>
+                <option value="WhatsApp" {% if red_filtro == "WhatsApp" %}selected{% endif %}>WhatsApp</option>
+                <option value="Instagram" {% if red_filtro == "Instagram" %}selected{% endif %}>Instagram</option>
+                <option value="Facebook" {% if red_filtro == "Facebook" %}selected{% endif %}>Facebook</option>
+                <option value="LinkedIn" {% if red_filtro == "LinkedIn" %}selected{% endif %}>LinkedIn</option>
+                <option value="TikTok" {% if red_filtro == "TikTok" %}selected{% endif %}>TikTok</option>
+              </select>
+            </form>
+          </div>
+
+          <div class="pub-grid">
+            {% for pub in publicaciones %}
+            <article class="pub-card">
+              {% if pub.imagen_base64 %}
+                <img src="{{ pub.imagen_base64 }}" alt="{{ pub.titulo }}" class="pub-img" />
+              {% else %}
+                <div class="pub-img" style="display:flex; align-items:center; justify-content:center; color:#64748b; font-size:12px;">Sin imagen adjunta</div>
+              {% endif %}
+              <div class="pub-body">
+                <div class="badges">
+                  <span class="badge b-red">{{ pub.red_social }}</span>
+                  <span class="badge b-est-{{ pub.estado }}">{{ pub.estado }}</span>
+                  <span class="badge" style="background:rgba(255,255,255,0.08); color:#e2e8f0;">{{ pub.pilar }}</span>
+                </div>
+                <strong style="font-size:14.5px;">{{ pub.titulo }}</strong>
+                <div style="font-size:11.5px; color:#38bdf8;">
+                  📅 {{ pub.fecha_publicacion|date:"d/m/Y"|default:"Sin fecha" }} · ⏰ {{ pub.hora_publicacion|time:"H:i"|default:"--:--" }}
+                </div>
+                {% if pub.copy_texto %}
+                  <p style="font-size:12px; color:var(--text-gray); white-space:pre-line; max-height:70px; overflow:hidden;">{{ pub.copy_texto }}</p>
+                {% endif %}
+
+                <div class="metrics-mini">
+                  <div><span>Alcance</span><strong>{{ pub.alcance }}</strong></div>
+                  <div><span>Interacc.</span><strong>{{ pub.interacciones }}</strong></div>
+                  <div><span>Leads WA</span><strong style="color:#22c55e;">{{ pub.clics_whatsapp }}</strong></div>
+                </div>
+
+                <div style="display:flex; gap:6px; margin-top:auto; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-cyan" style="flex:1;"
+                    onclick="abrirSeguimiento('{{ pub.id }}','{{ pub.titulo|escapejs }}','{{ pub.estado }}','{{ pub.red_social }}','{{ pub.fecha_publicacion|date:"Y-m-d"|default:"" }}','{{ pub.hora_publicacion|time:"H:i"|default:"" }}','{{ pub.copy_texto|escapejs }}','{{ pub.alcance }}','{{ pub.interacciones }}','{{ pub.clics_whatsapp }}','{{ pub.notas_seguimiento|escapejs }}')">
+                    Editar / Seguimiento
+                  </button>
+                  {% if pub.imagen_base64 %}
+                    <a href="{{ pub.imagen_base64 }}" download="post-{{ pub.id }}.png" class="btn btn-ghost">PNG</a>
+                  {% endif %}
+                  <a href="{% url 'eliminar_publicacion_marketing' pub.id %}" class="btn btn-danger" onclick="return confirm('¿Eliminar esta publicación?');">×</a>
+                </div>
+              </div>
+            </article>
+            {% empty %}
+            <div style="grid-column:1/-1; text-align:center; padding:32px; color:var(--text-gray); font-size:13px;">
+              Aún no hay publicaciones en tu calendario. Crea una aquí o envíala desde el <strong>Estudio de Publicidad</strong>.
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- MODAL SEGUIMIENTO -->
+    <div class="modal-bg" id="segModal" onclick="if(event.target===this)this.classList.remove('open')">
+      <div class="modal">
+        <h3 id="segTitle" style="margin-bottom:12px;">Actualizar Seguimiento</h3>
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="actualizar_seguimiento" />
+          <input type="hidden" name="pub_id" id="seg-id" />
+          <div class="row-2">
+            <div class="field">
+              <label>Estado</label>
+              <select name="estado" id="seg-estado">
+                <option value="Idea">Idea</option>
+                <option value="Programada">Programada</option>
+                <option value="Publicada">Publicada</option>
+                <option value="Pausada">Pausada</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Red Social</label>
+              <select name="red_social" id="seg-red">
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Facebook">Facebook</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Multiple">Múltiples</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Fecha</label><input type="date" name="fecha_publicacion" id="seg-fecha" /></div>
+            <div class="field"><label>Hora</label><input type="time" name="hora_publicacion" id="seg-hora" /></div>
+          </div>
+          <div class="field"><label>Copy</label><textarea name="copy_texto" id="seg-copy" rows="3"></textarea></div>
+          <div class="row-3">
+            <div class="field"><label>Alcance</label><input type="number" name="alcance" id="seg-alcance" min="0" /></div>
+            <div class="field"><label>Interacciones</label><input type="number" name="interacciones" id="seg-interacc" min="0" /></div>
+            <div class="field"><label>Leads WA</label><input type="number" name="clics_whatsapp" id="seg-wa" min="0" /></div>
+          </div>
+          <div class="field"><label>Notas / Resultados</label><textarea name="notas_seguimiento" id="seg-notas" rows="2"></textarea></div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('segModal').classList.remove('open')">Cancelar</button>
+            <button type="submit" class="btn btn-emerald">Guardar Seguimiento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function abrirSeguimiento(id, titulo, estado, red, fecha, hora, copy, alcance, interacc, wa, notas) {
+        document.getElementById("seg-id").value = id;
+        document.getElementById("segTitle").textContent = "Seguimiento: " + titulo;
+        document.getElementById("seg-estado").value = estado;
+        document.getElementById("seg-red").value = red;
+        document.getElementById("seg-fecha").value = fecha;
+        document.getElementById("seg-hora").value = hora;
+        document.getElementById("seg-copy").value = copy;
+        document.getElementById("seg-alcance").value = alcance;
+        document.getElementById("seg-interacc").value = interacc;
+        document.getElementById("seg-wa").value = wa;
+        document.getElementById("seg-notas").value = notas;
+        document.getElementById("segModal").classList.add("open");
+      }
+    </script>
+  </body>
+</html>

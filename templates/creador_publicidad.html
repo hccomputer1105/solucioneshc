@@ -639,6 +639,43 @@
         img.src = url;
       });
 
+      const btnSaveToCalendar = document.getElementById("btnSaveToCalendar");
+      if (btnSaveToCalendar) {
+        btnSaveToCalendar.addEventListener("click", async () => {
+          const st = document.getElementById("calStatus");
+          btnSaveToCalendar.disabled = true;
+          st.textContent = "Guardando en calendario...";
+          try {
+            const imgData = canvas.toDataURL("image/jpeg", 0.85);
+            const res = await fetch("/api/marketing/guardar/", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRF() },
+              body: JSON.stringify({
+                titulo: els.titleText.value || "Publicaci?n",
+                red_social: document.getElementById("calRed").value,
+                pilar: document.getElementById("calPilar").value,
+                fecha_publicacion: document.getElementById("calFecha").value || null,
+                hora_publicacion: document.getElementById("calHora").value || null,
+                copy_texto: els.socialCaption.value || els.bodyText.value,
+                formato: els.format.value,
+                imagen_base64: imgData,
+                estado: "Programada"
+              })
+            });
+            const data = await res.json();
+            if (data.ok) {
+              st.innerHTML = '? Guardado. <a href="/marketing/" style="color:#38bdf8;">Ver en Calendario ?</a>';
+            } else {
+              st.textContent = "Error: " + (data.error || "no se pudo guardar");
+            }
+          } catch (err) {
+            st.textContent = "Error de conexi?n al guardar.";
+          } finally {
+            btnSaveToCalendar.disabled = false;
+          }
+        });
+      }
+
       renderCanvas();
     </script>
   </body>

@@ -650,3 +650,104 @@ def api_mejorar_copy(request):
         "cta": new_cta[:40],
         "caption": caption,
     })
+
+
+@login_required(login_url="/login/")
+def marketing_panel_view(request):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+
+    from .models import PublicacionMarketing
+    mensaje = ""
+
+    if request.method == "POST":
+        accion = request.POST.get("accion", "")
+        if accion == "crear_publicacion":
+            PublicacionMarketing.objects.create(
+                titulo=request.POST.get("titulo", "Nueva publicaci?n").strip(),
+                pilar=request.POST.get("pilar", "Venta"),
+                red_social=request.POST.get("red_social", "Instagram"),
+                fecha_publicacion=request.POST.get("fecha_publicacion") or None,
+                hora_publicacion=request.POST.get("hora_publicacion") or None,
+                copy_texto=request.POST.get("copy_texto", "").strip(),
+                formato=request.POST.get("formato", "1080x1080").strip(),
+                estado=request.POST.get("estado", "Idea"),
+                notas_seguimiento=request.POST.get("notas_seguimiento", "").strip(),
+            )
+            return redirect("marketing_panel")
+
+        elif accion == "actualizar_seguimiento":
+            pub = PublicacionMarketing.objects.filter(id=request.POST.get("pub_id")).first()
+            if pub:
+                pub.estado = request.POST.get("estado", pub.estado)
+                pub.red_social = request.POST.get("red_social", pub.red_social)
+                pub.fecha_publicacion = request.POST.get("fecha_publicacion") or None
+                pub.hora_publicacion = request.POST.get("hora_publicacion") or None
+                pub.copy_texto = request.POST.get("copy_texto", pub.copy_texto).strip()
+                pub.alcance = int(request.POST.get("alcance") or 0)
+                pub.interacciones = int(request.POST.get("interacciones") or 0)
+                pub.clics_whatsapp = int(request.POST.get("clics_whatsapp") or 0)
+                pub.notas_seguimiento = request.POST.get("notas_seguimiento", "").strip()
+                pub.save()
+                mensaje = "Seguimiento actualizado correctamente."
+
+    estado_filtro = request.GET.get("estado", "").strip()
+    red_filtro = request.GET.get("red", "").strip()
+    pubs = PublicacionMarketing.objects.all()
+    if estado_filtro:
+        pubs = pubs.filter(estado=estado_filtro)
+    if red_filtro:
+        pubs = pubs.filter(red_social=red_filtro)
+
+    todas = PublicacionMarketing.objects.all()
+    resumen = {
+        "total": todas.count(),
+        "programadas": todas.filter(estado="Programada").count(),
+        "publicadas": todas.filter(estado="Publicada").count(),
+        "alcance_total": sum(x.alcance for x in todas),
+        "interacciones_total": sum(x.interacciones for x in todas),
+        "leads_wa": sum(x.clics_whatsapp for x in todas),
+    }
+
+    return render(request, "marketing_panel.html", {
+        "publicaciones": pubs,
+        "resumen": resumen,
+        "estado_filtro": estado_filtro,
+        "red_filtro": red_filtro,
+        "mensaje": mensaje,
+    })
+
+
+@login_required(login_url="/login/")
+def api_guardar_publicacion_marketing(request):
+    import json
+    from .models import PublicacionMarketing
+
+    if not request.user.is_staff or request.method != "POST":
+        return JsonResponse({"error": "No autorizado"}, status=403)
+
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+        pub = PublicacionMarketing.objects.create(
+            titulo=(data.get("titulo") or "Dise?o desde Estudio").strip()[:160],
+            pilar=data.get("pilar", "Venta"),
+            red_social=data.get("red_social", "Instagram"),
+            fecha_publicacion=data.get("fecha_publicacion") or None,
+            hora_publicacion=data.get("hora_publicacion") or None,
+            copy_texto=(data.get("copy_texto") or "").strip(),
+            formato=(data.get("formato") or "1080x1080").strip(),
+            imagen_base64=(data.get("imagen_base64") or "").strip(),
+            estado=data.get("estado", "Programada"),
+        )
+        return JsonResponse({"ok": True, "id": pub.id})
+    except Exception as e:
+        return JsonResponse({"ok": False, "error": str(e)}, status=400)
+
+
+@login_required(login_url="/login/")
+def eliminar_publicacion_marketing(request, pub_id):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    from .models import PublicacionMarketing
+    PublicacionMarketing.objects.filter(id=pub_id).delete()
+    return redirect("marketing_panel")

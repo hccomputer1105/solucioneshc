@@ -435,4 +435,50 @@ class LeadDiagnostico(models.Model):
         ordering = ["-fecha"]
 
     def __str__(self):
-        return f"{self.nombre} - {self.correo} ({self.nivel_blindaje})"        
+        return f"{self.nombre} - {self.correo} ({self.nivel_blindaje})"
+
+
+class PublicacionMarketing(models.Model):
+    REDES_CHOICES = [
+        ("WhatsApp", "Estado de WhatsApp"),
+        ("Instagram", "Instagram"),
+        ("Facebook", "Facebook"),
+        ("LinkedIn", "LinkedIn"),
+        ("TikTok", "TikTok"),
+        ("Multiple", "M?ltiples Redes"),
+    ]
+    ESTADO_CHOICES = [
+        ("Idea", "Idea / Estrategia"),
+        ("Programada", "Programada"),
+        ("Publicada", "Publicada"),
+        ("Pausada", "Pausada"),
+    ]
+    PILAR_CHOICES = [
+        ("Venta", "Venta Directa"),
+        ("Educativo", "Educativo / Valor"),
+        ("Autoridad", "Autoridad / Caso de ?xito"),
+        ("Oferta", "Oferta / Urgencia"),
+    ]
+
+    titulo = models.CharField(max_length=160)
+    pilar = models.CharField(max_length=30, choices=PILAR_CHOICES, default="Venta")
+    red_social = models.CharField(max_length=30, choices=REDES_CHOICES, default="Instagram")
+    fecha_publicacion = models.DateField(null=True, blank=True)
+    hora_publicacion = models.TimeField(null=True, blank=True)
+    copy_texto = models.TextField(blank=True, default="")
+    formato = models.CharField(max_length=30, blank=True, default="1080x1080")
+    imagen_base64 = models.TextField(blank=True, default="")
+    estado = models.CharField(max_length=25, choices=ESTADO_CHOICES, default="Programada")
+
+    # Seguimiento / M?tricas
+    alcance = models.PositiveIntegerField(default=0)
+    interacciones = models.PositiveIntegerField(default=0)
+    clics_whatsapp = models.PositiveIntegerField(default=0)
+    notas_seguimiento = models.TextField(blank=True, default="")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["fecha_publicacion", "hora_publicacion", "-creado"]
+
+    def __str__(self):
+        return f"{self.titulo} ({self.red_social} - {self.estado})"
