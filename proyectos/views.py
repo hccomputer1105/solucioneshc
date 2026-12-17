@@ -845,3 +845,25 @@ def api_clientes_portafolio(request):
         for c in clientes
     ]
     return JsonResponse(data, safe=False)
+
+
+@login_required(login_url="/login/")
+def editar_cliente_portafolio(request, cliente_id):
+    if not request.user.is_staff or request.method != "POST":
+        return redirect("dashboard")
+    import base64
+    from .models import ClientePortafolio
+
+    c = ClientePortafolio.objects.filter(id=cliente_id).first()
+    if c:
+        nombre = (request.POST.get("cliente_nombre") or "").strip()
+        if nombre:
+            c.nombre = nombre
+        c.visible_en_web = bool(request.POST.get("cliente_visible_en_web"))
+        archivo = request.FILES.get("cliente_logo")
+        if archivo:
+            contenido = archivo.read()
+            mime = archivo.content_type or "image/png"
+            c.logo_base64 = f"data:{mime};base64,{base64.b64encode(contenido).decode('utf-8')}"
+        c.save()
+    return redirect("dashboard")

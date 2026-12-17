@@ -10,6 +10,7 @@ urlpatterns = [
     path("clientes-portafolio/crear/", views.crear_cliente_portafolio, name="crear_cliente_portafolio"),
     path("clientes-portafolio/toggle/<int:cliente_id>/", views.toggle_cliente_portafolio_web, name="toggle_cliente_portafolio_web"),
     path("clientes-portafolio/eliminar/<int:cliente_id>/", views.eliminar_cliente_portafolio, name="eliminar_cliente_portafolio"),
+    path("clientes-portafolio/editar/<int:cliente_id>/", views.editar_cliente_portafolio, name="editar_cliente_portafolio"),
     path("api/clientes/", views.api_clientes_portafolio, name="api_clientes_portafolio"),
     path("publicidad-estudio/", views.creador_publicidad_view, name="creador_publicidad"),
     path("marketing/", views.marketing_panel_view, name="marketing_panel"),
