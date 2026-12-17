@@ -205,7 +205,7 @@
               <div class="pub-body">
                 <div class="badges">
                   <span class="badge b-red">{{ pub.red_social }}</span>
-                  <span class="badge b-est-{{ pub.estado }}">{{ pub.estado }}</span>
+                  <span class="badge b-est-{{ pub.estado }}">{% if pub.estado == "Programada" %}Por publicar{% else %}{{ pub.estado }}{% endif %}</span>
                   <span class="badge" style="background:rgba(255,255,255,0.08); color:#e2e8f0;">{{ pub.pilar }}</span>
                 </div>
                 <strong style="font-size:14.5px;">{{ pub.titulo }}</strong>
@@ -235,7 +235,12 @@
                     <a href="{% url 'creador_publicidad' %}?pub_id={{ pub.id }}" class="btn btn-ghost" title="Cambiar dise?o">Dise?o</a>
                     <a href="{{ pub.imagen_base64 }}" download="post-{{ pub.id }}.png" class="btn btn-ghost">PNG</a>
                   {% endif %}
-                  <a href="{% url 'eliminar_publicacion_marketing' pub.id %}" class="btn btn-danger" onclick="return confirm('¿Eliminar esta publicación?');">×</a>
+                  {% if pub.estado == "Publicada" %}
+                    <a href="{% url 'cambiar_estado_publicacion' pub.id %}" class="btn btn-ghost" style="color:#fcd34d; border-color:rgba(245,158,11,0.35);">↺ Por publicar</a>
+                  {% else %}
+                    <a href="{% url 'cambiar_estado_publicacion' pub.id %}" class="btn btn-ghost" style="color:#6ee7b7; border-color:rgba(16,185,129,0.35);">✓ Publicada</a>
+                  {% endif %}
+                  <a href="{% url 'eliminar_publicacion_marketing' pub.id %}" class="btn btn-danger" onclick="return confirm('¿Eliminar esta publicación de forma permanente?');">Eliminar</a>
                 </div>
               </div>
             </article>

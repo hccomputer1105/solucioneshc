@@ -11,6 +11,7 @@ urlpatterns = [
     path("marketing/", views.marketing_panel_view, name="marketing_panel"),
     path("api/marketing/guardar/", views.api_guardar_publicacion_marketing, name="api_guardar_marketing"),
     path("marketing/eliminar/<int:pub_id>/", views.eliminar_publicacion_marketing, name="eliminar_publicacion_marketing"),
+    path("marketing/estado/<int:pub_id>/", views.cambiar_estado_publicacion, name="cambiar_estado_publicacion"),
     path("api/mejorar-copy/", views.api_mejorar_copy, name="api_mejorar_copy"),
     path("editar/<int:pk>/", views.editar_proyecto, name="editar_proyecto"),
     path("eliminar/<int:pk>/", views.eliminar_proyecto, name="eliminar_proyecto"),

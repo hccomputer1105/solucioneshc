@@ -772,3 +772,15 @@ def eliminar_publicacion_marketing(request, pub_id):
     from .models import PublicacionMarketing
     PublicacionMarketing.objects.filter(id=pub_id).delete()
     return redirect("marketing_panel")
+
+
+@login_required(login_url="/login/")
+def cambiar_estado_publicacion(request, pub_id):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    from .models import PublicacionMarketing
+    pub = PublicacionMarketing.objects.filter(id=pub_id).first()
+    if pub:
+        pub.estado = "Programada" if pub.estado == "Publicada" else "Publicada"
+        pub.save(update_fields=["estado"])
+    return redirect("marketing_panel")
