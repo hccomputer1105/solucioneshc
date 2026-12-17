@@ -795,6 +795,9 @@ def crear_cliente_portafolio(request):
     from .models import ClientePortafolio
 
     nombre = (request.POST.get("cliente_nombre") or "").strip()
+    url_web = (request.POST.get("cliente_url") or "").strip()
+    if url_web and not url_web.startswith(("http://", "https://")):
+        url_web = "https://" + url_web
     visible = bool(request.POST.get("cliente_visible_en_web"))
     logo_b64 = ""
     archivo = request.FILES.get("cliente_logo")
@@ -806,6 +809,7 @@ def crear_cliente_portafolio(request):
     if nombre:
         ClientePortafolio.objects.create(
             nombre=nombre,
+            url=url_web,
             logo_base64=logo_b64,
             visible_en_web=visible,
         )
@@ -841,6 +845,7 @@ def api_clientes_portafolio(request):
             "id": c.id,
             "nombre": c.nombre,
             "logo": c.logo_base64,
+            "url": c.url or "",
         }
         for c in clientes
     ]
@@ -863,6 +868,10 @@ def editar_cliente_portafolio(request, cliente_id):
         nombre = (request.POST.get("cliente_nombre") or "").strip()
         if nombre:
             c.nombre = nombre
+        url_web = (request.POST.get("cliente_url") or "").strip()
+        if url_web and not url_web.startswith(("http://", "https://")):
+            url_web = "https://" + url_web
+        c.url = url_web
         c.visible_en_web = bool(request.POST.get("cliente_visible_en_web"))
         archivo = request.FILES.get("cliente_logo")
         if archivo:

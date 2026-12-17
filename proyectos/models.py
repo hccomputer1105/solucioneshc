@@ -487,6 +487,7 @@ class PublicacionMarketing(models.Model):
 class ClientePortafolio(models.Model):
     nombre = models.CharField(max_length=120)
     logo_base64 = models.TextField(blank=True, default="")
+    url = models.URLField(blank=True, default="")
     visible_en_web = models.BooleanField(default=True)
     creado = models.DateTimeField(auto_now_add=True)
 
