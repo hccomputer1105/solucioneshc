@@ -235,6 +235,21 @@
           <input type="file" id="bgUpload" accept="image/*" />
         </div>
 
+        <div class="ai-box" style="margin-bottom: 12px;">
+          <div class="field" style="margin-bottom: 8px;">
+            <label>?No tienes imagen? Descr?bela para crearla con IA</label>
+            <input
+              type="text"
+              id="aiImgPrompt"
+              placeholder="Ej: oficina moderna de tecnologia, luz azul, corporativo"
+            />
+          </div>
+          <button type="button" id="btnGenImageAI" class="btn btn-ai" style="width: 100%;">
+            ?? Generar Fondo con IA
+          </button>
+          <small id="aiImgStatus" style="display:block; margin-top:6px; font-size:11px; color:#a5b4fc;"></small>
+        </div>
+
         <div class="row-2">
           <div class="field">
             <label>Color de fondo base</label>
@@ -586,6 +601,42 @@
         a.download = `publicidad-${els.format.value}.png`;
         a.href = canvas.toDataURL("image/png");
         a.click();
+      });
+
+      const aiImgPrompt = document.getElementById("aiImgPrompt");
+      const btnGenImageAI = document.getElementById("btnGenImageAI");
+      const aiImgStatus = document.getElementById("aiImgStatus");
+
+      btnGenImageAI.addEventListener("click", () => {
+        const promptRaw = (aiImgPrompt.value || els.titleText.value || "").trim();
+        if (!promptRaw) {
+          aiImgStatus.textContent = "Escribe una idea o un t?tulo primero.";
+          return;
+        }
+        const [W, H] = els.format.value.split("x").map(Number);
+        const ratio = W / H;
+        const reqW = ratio >= 1 ? 768 : Math.max(384, Math.round(768 * ratio));
+        const reqH = ratio >= 1 ? Math.max(384, Math.round(768 / ratio)) : 768;
+        const seed = Math.floor(Math.random() * 100000);
+        const finalPrompt = promptRaw + ", background, clean composition, high quality, no text";
+        const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${reqW}&height=${reqH}&seed=${seed}`;
+
+        btnGenImageAI.disabled = true;
+        aiImgStatus.textContent = "Generando imagen con IA (puede tardar 10-20s)...";
+
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          bgImage = img;
+          renderCanvas();
+          aiImgStatus.textContent = "?? ?Fondo generado! Ajusta el oscurecido si lo necesitas.";
+          btnGenImageAI.disabled = false;
+        };
+        img.onerror = () => {
+          aiImgStatus.textContent = "No se pudo cargar la imagen (espera unos segundos si hiciste otra petici?n reciente).";
+          btnGenImageAI.disabled = false;
+        };
+        img.src = url;
       });
 
       renderCanvas();
