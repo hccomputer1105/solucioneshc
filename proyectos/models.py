@@ -482,3 +482,16 @@ class PublicacionMarketing(models.Model):
 
     def __str__(self):
         return f"{self.titulo} ({self.red_social} - {self.estado})"
+
+
+class ClientePortafolio(models.Model):
+    nombre = models.CharField(max_length=120)
+    logo_base64 = models.TextField(blank=True, default="")
+    visible_en_web = models.BooleanField(default=True)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-creado"]
+
+    def __str__(self):
+        return self.nombre

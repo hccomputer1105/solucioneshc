@@ -198,6 +198,7 @@ def dashboard_view(request):
         "clientes": clientes,
         "pagos_pendientes": pagos_pendientes,
         "pagos_pub_pendientes": pagos_pub_pendientes,
+        "clientes_portafolio": __import__("proyectos.models", fromlist=["ClientePortafolio"]).ClientePortafolio.objects.all(),
         "apps_demo": apps_demo,
         "mensaje": mensaje,
     })
@@ -784,3 +785,63 @@ def cambiar_estado_publicacion(request, pub_id):
         pub.estado = "Programada" if pub.estado == "Publicada" else "Publicada"
         pub.save(update_fields=["estado"])
     return redirect("marketing_panel")
+
+
+@login_required(login_url="/login/")
+def crear_cliente_portafolio(request):
+    if not request.user.is_staff or request.method != "POST":
+        return redirect("dashboard")
+    import base64
+    from .models import ClientePortafolio
+
+    nombre = (request.POST.get("cliente_nombre") or "").strip()
+    visible = bool(request.POST.get("cliente_visible_en_web"))
+    logo_b64 = ""
+    archivo = request.FILES.get("cliente_logo")
+    if archivo:
+        contenido = archivo.read()
+        mime = archivo.content_type or "image/png"
+        logo_b64 = f"data:{mime};base64,{base64.b64encode(contenido).decode('utf-8')}"
+
+    if nombre:
+        ClientePortafolio.objects.create(
+            nombre=nombre,
+            logo_base64=logo_b64,
+            visible_en_web=visible,
+        )
+    return redirect("dashboard")
+
+
+@login_required(login_url="/login/")
+def toggle_cliente_portafolio_web(request, cliente_id):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    from .models import ClientePortafolio
+    c = ClientePortafolio.objects.filter(id=cliente_id).first()
+    if c:
+        c.visible_en_web = not c.visible_en_web
+        c.save(update_fields=["visible_en_web"])
+    return redirect("dashboard")
+
+
+@login_required(login_url="/login/")
+def eliminar_cliente_portafolio(request, cliente_id):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    from .models import ClientePortafolio
+    ClientePortafolio.objects.filter(id=cliente_id).delete()
+    return redirect("dashboard")
+
+
+def api_clientes_portafolio(request):
+    from .models import ClientePortafolio
+    clientes = ClientePortafolio.objects.filter(visible_en_web=True)
+    data = [
+        {
+            "id": c.id,
+            "nombre": c.nombre,
+            "logo": c.logo_base64,
+        }
+        for c in clientes
+    ]
+    return JsonResponse(data, safe=False)
