@@ -46,6 +46,8 @@ class TarjetaDigital(models.Model):
         ('corp_light', '2. Corporativo Ejecutivo (Blanco & Azul Marino)'),
         ('emerald_pro', '3. Consultor Estratégico (Oscuro & Esmeralda)'),
         ('graphite_gold', '4. Directivo Premium (Grafito & Dorado)'),
+        ('salud_modern', '5. Salud & Servicios (Clínico Moderno · Listas, QR y Mapa)'),
+        ('artista_violeta', '6. Artista & Marca Personal (Editorial Violeta & Coral)'),
     ]
 
     PLANES = [
