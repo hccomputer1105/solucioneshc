@@ -127,6 +127,11 @@ class TarjetaDigital(models.Model):
     foto_base64 = models.TextField(blank=True, default="")
     avatar_imagen_base64 = models.TextField(blank=True, default="")
 
+    google_maps_url = models.TextField(blank=True, default="", help_text="Enlace de Google Maps o direccion fisica")
+    youtube_url = models.URLField(blank=True, default="", help_text="Enlace de video de YouTube (opcional)")
+    color_fondo_exterior = models.CharField(max_length=20, blank=True, default="")
+    color_fondo_tarjeta = models.CharField(max_length=20, blank=True, default="")
+
     avatar_dialogo = models.TextField(
         blank=True,
         default="",

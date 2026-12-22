@@ -313,6 +313,18 @@ def admin_gestionar_tarjeta(request, user_id):
         tarjeta.foto_url = (request.POST.get("foto_url") or request.POST.get("foto") or "").strip()
         tarjeta.avatar_imagen_url = request.POST.get("avatar_imagen_url", "").strip()
         tarjeta.video_avatar_url = request.POST.get("video_avatar_url", "").strip()
+        tarjeta.google_maps_url = (request.POST.get("google_maps_url") or "").strip()
+        tarjeta.youtube_url = (request.POST.get("youtube_url") or "").strip()
+        if request.POST.get("reset_colores"):
+            tarjeta.color_fondo_exterior = ""
+            tarjeta.color_fondo_tarjeta = ""
+        else:
+            c_ext = (request.POST.get("color_fondo_exterior") or "").strip()
+            c_card = (request.POST.get("color_fondo_tarjeta") or "").strip()
+            if c_ext:
+                tarjeta.color_fondo_exterior = c_ext
+            if c_card:
+                tarjeta.color_fondo_tarjeta = c_card
         if request.POST.get("quitar_logo_base64"):
             tarjeta.logo_empresa_base64 = ""
         if request.POST.get("quitar_foto_base64"):
@@ -408,6 +420,18 @@ def cliente_editar_tarjeta(request):
         tarjeta.foto_url = (request.POST.get("foto_url") or request.POST.get("foto") or "").strip()
         tarjeta.avatar_imagen_url = request.POST.get("avatar_imagen_url", "").strip()
         tarjeta.video_avatar_url = request.POST.get("video_avatar_url", "").strip()
+        tarjeta.google_maps_url = (request.POST.get("google_maps_url") or "").strip()
+        tarjeta.youtube_url = (request.POST.get("youtube_url") or "").strip()
+        if request.POST.get("reset_colores"):
+            tarjeta.color_fondo_exterior = ""
+            tarjeta.color_fondo_tarjeta = ""
+        else:
+            c_ext = (request.POST.get("color_fondo_exterior") or "").strip()
+            c_card = (request.POST.get("color_fondo_tarjeta") or "").strip()
+            if c_ext:
+                tarjeta.color_fondo_exterior = c_ext
+            if c_card:
+                tarjeta.color_fondo_tarjeta = c_card
         if request.POST.get("quitar_logo_base64"):
             tarjeta.logo_empresa_base64 = ""
         if request.POST.get("quitar_foto_base64"):
