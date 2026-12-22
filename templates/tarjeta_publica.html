@@ -842,121 +842,19 @@
           {% if t.facebook %}<a href="{{ t.facebook }}" target="_blank" rel="noopener" class="social-pill">Facebook</a>{% endif %}
         </div>
 
-        <button class="btn-share" onclick="shareCard()">
-          Compartir Tarjeta por WhatsApp
-        </button>
-      </footer>
-    </main>
-
-    <div class="qr-modal" id="qrModal" onclick="this.classList.remove('open')">
-      <div class="qr-box" onclick="event.stopPropagation()">
-        <h3 style="font-size: 16px">Escanea mi Tarjeta</h3>
-        <img id="qr-img" src="" alt="QR" />
-        <button
-          class="btn-primary"
-          style="width: 100%"
-          onclick="document.getElementById('qrModal').classList.remove('open')"
-        >
-          Cerrar
-        </button>
-      </div>
-    </div>
-
-    {{ t.avatar_dialogo|json_script:"avatar-dialogo-data" }}
-
-    <script>
-      document.getElementById("qr-img").src =
-        "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
-        encodeURIComponent(window.location.href);
-
-      (function initAvatarSpeech() {
-        const bubble = document.getElementById("avatar-speech");
-        if (!bubble) return;
-
-        const rawData = JSON.parse(
-          document.getElementById("avatar-dialogo-data")?.textContent || '""'
-        );
-        const frases = rawData
-          .split(/\r?\n/)
-          .map((f) => f.trim())
-          .filter((f) => f.length > 0);
-
-        if (frases.length > 0) {
-          bubble.textContent = frases[0];
-        }
-
-        if (frases.length > 1) {
-          let idx = 0;
-          setInterval(() => {
-            bubble.style.opacity = "0";
-            bubble.style.transform = "translateY(4px)";
-            setTimeout(() => {
-              idx = (idx + 1) % frases.length;
-              bubble.textContent = frases[idx];
-              bubble.style.opacity = "1";
-              bubble.style.transform = "translateY(0)";
-            }, 300);
-          }, 4500);
-        }
-      })();
-
-      function downloadVCard() {
-        const vcard = [
-          "BEGIN:VCARD",
-          "VERSION:3.0",
-          "FN:{{ t.nombre_completo|escapejs }}",
-          "ORG:{{ t.empresa|escapejs }}",
-          "TITLE:{{ t.cargo|escapejs }}",
-          "TEL;TYPE=CELL,VOICE,PREF:{{ t.telefono|escapejs }}",
-          "EMAIL;TYPE=WORK,INTERNET:{{ t.correo|escapejs }}",
-          {% if t.sitio_web %}"URL:{{ t.sitio_web|escapejs }}",{% endif %}
-          {% if t.foto_base64 or t.foto_url %}"PHOTO;VALUE=URI;TYPE=JPEG:{{ t.foto_url|escapejs }}",{% elif t.foto %}"PHOTO;VALUE=URI;TYPE=JPEG:" + window.location.origin + "{{ t.foto.url }}",{% endif %}
-          "END:VCARD"
-        ].join("\r\n");
-
-        const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "{{ t.slug }}.vcf";
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-
-      function shareCard() {
-        const msg = "Te comparto la tarjeta digital de {{ t.nombre_completo|escapejs }}: " + window.location.href;
-        window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
-      }
-    </script>
   
     {% if t.youtube_url or t.google_maps_url %}
-    <div id="shc-extras-wrap" style="max-width:440px; margin:16px auto 110px; padding:0 16px; display:grid; gap:14px;">
-      {% if t.youtube_url %}
-      <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:0 10px 24px rgba(0,0,0,0.22);">
-        <div style="padding:10px 14px; font-size:12px; font-weight:800; letter-spacing:0.04em; color:var(--text-main);">VIDEO DESTACADO</div>
-        <div id="yt-embed-box" data-url="{{ t.youtube_url|escapejs }}" style="position:relative; width:100%; padding-top:56.25%; background:#000;"></div>
-      </div>
-      {% endif %}
-
-      {% if t.google_maps_url %}
-      <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:0 10px 24px rgba(0,0,0,0.22);">
-        <div style="padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span style="font-size:12px; font-weight:800; letter-spacing:0.04em; color:var(--text-main);">UBICACIÓN</span>
-          <a id="gmap-open-link" href="{{ t.google_maps_url }}" target="_blank" rel="noopener" style="font-size:11.5px; font-weight:700; color:var(--accent); text-decoration:none;">Abrir en Google Maps ↗</a>
-        </div>
-        <div id="gmap-embed-box" data-q="{{ t.google_maps_url|escapejs }}" style="position:relative; width:100%; height:220px; background:#e2e8f0;"></div>
-      </div>
-      {% endif %}
-    </div>
-
     <script>
       (function () {
         var ytBox = document.getElementById("yt-embed-box");
         if (ytBox) {
-          var raw = ytBox.getAttribute("data-url") || "";
-          var m = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+          var raw = (ytBox.getAttribute("data-url") || "").trim();
+          var m = raw.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
           if (m && m[1]) {
-            ytBox.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" style="position:absolute; inset:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+            ytBox.innerHTML = '<iframe src="https://www.youtube.com/embed/' + m[1] + '" style="position:absolute; inset:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+          } else {
+            ytBox.style.paddingTop = "0";
+            ytBox.innerHTML = '<a href="' + raw + '" target="_blank" rel="noopener" style="display:block; padding:14px; text-align:center; color:#fff; font-size:13px; text-decoration:none;">Ver video en YouTube ↗</a>';
           }
         }
         var gmBox = document.getElementById("gmap-embed-box");
@@ -966,10 +864,53 @@
           var isUrl = /^https?:\/\//i.test(q);
           var searchUrl = isUrl ? q : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
           if (gmLink) gmLink.href = searchUrl;
-          var embedQuery = q;
-          var qMatch = q.match(/[?&](?:q|query)=([^&]+)/);
-          if (qMatch) embedQuery = decodeURIComponent(qMatch[1]);
-          gmBox.innerHTML = '<iframe src="https://maps.google.com/maps?q=' + encodeURIComponent(embedQuery) + '&z=16&output=embed" style="width:100%; height:100%; border:0;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+          if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(q)) {
+            gmBox.style.height = "auto";
+            gmBox.style.background = "transparent";
+            gmBox.innerHTML = '<a href="' + q + '" target="_blank" rel="noopener" style="display:block; padding:16px; text-align:center; background:var(--bg-card); color:var(--accent); font-weight:700; font-size:13px; text-decoration:none;">Ver ubicación exacta en Google Maps ↗</a>';
+          } else {
+            var embedQuery = q;
+            var qMatch = q.match(/[?&](?:q|query)=([^&]+)/);
+            if (qMatch) embedQuery = decodeURIComponent(qMatch[1]);
+            gmBox.innerHTML = '<iframe src="https://maps.google.com/maps?q=' + encodeURIComponent(embedQuery) + '&z=16&output=embed" style="width:100%; height:100%; border:0;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+          }
+        }
+      })();
+    </script>
+    {% endif %}
+
+  
+    {% if t.youtube_url or t.google_maps_url %}
+    <script>
+      (function () {
+        var ytBox = document.getElementById("yt-embed-box");
+        if (ytBox) {
+          var raw = (ytBox.getAttribute("data-url") || "").trim();
+          var m = raw.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+          if (m && m[1]) {
+            ytBox.innerHTML = '<iframe src="https://www.youtube.com/embed/' + m[1] + '" style="position:absolute; inset:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+          } else {
+            ytBox.style.paddingTop = "0";
+            ytBox.innerHTML = '<a href="' + raw + '" target="_blank" rel="noopener" style="display:block; padding:14px; text-align:center; color:#fff; font-size:13px; text-decoration:none;">Ver video en YouTube ↗</a>';
+          }
+        }
+        var gmBox = document.getElementById("gmap-embed-box");
+        var gmLink = document.getElementById("gmap-open-link");
+        if (gmBox) {
+          var q = (gmBox.getAttribute("data-q") || "").trim();
+          var isUrl = /^https?:\/\//i.test(q);
+          var searchUrl = isUrl ? q : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+          if (gmLink) gmLink.href = searchUrl;
+          if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(q)) {
+            gmBox.style.height = "auto";
+            gmBox.style.background = "transparent";
+            gmBox.innerHTML = '<a href="' + q + '" target="_blank" rel="noopener" style="display:block; padding:16px; text-align:center; background:var(--bg-card); color:var(--accent); font-weight:700; font-size:13px; text-decoration:none;">Ver ubicación exacta en Google Maps ↗</a>';
+          } else {
+            var embedQuery = q;
+            var qMatch = q.match(/[?&](?:q|query)=([^&]+)/);
+            if (qMatch) embedQuery = decodeURIComponent(qMatch[1]);
+            gmBox.innerHTML = '<iframe src="https://maps.google.com/maps?q=' + encodeURIComponent(embedQuery) + '&z=16&output=embed" style="width:100%; height:100%; border:0;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+          }
         }
       })();
     </script>
