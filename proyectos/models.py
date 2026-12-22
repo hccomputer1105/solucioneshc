@@ -123,6 +123,10 @@ class TarjetaDigital(models.Model):
         default="",
         help_text="URL del video MP4/WebM del avatar en WordPress (opcional)"
     )
+    logo_empresa_base64 = models.TextField(blank=True, default="")
+    foto_base64 = models.TextField(blank=True, default="")
+    avatar_imagen_base64 = models.TextField(blank=True, default="")
+
     avatar_dialogo = models.TextField(
         blank=True,
         default="",

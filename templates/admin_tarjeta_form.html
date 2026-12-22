@@ -48,7 +48,7 @@
       </div>
     </div>
 
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
       {% csrf_token %}
 
       <label class="perm-box">
@@ -108,6 +108,8 @@
       <div class="field">
         <label>URL de Foto de Perfil Principal (WordPress)</label>
         <input type="url" name="foto_url" value="{{ t.foto_url }}" placeholder="https://solucioneshc.com/wp-content/uploads/.../foto.png">
+          <input type="file" name="foto_file" accept="image/*" style="margin-top:6px; font-size:12px;">
+          {% if t.foto_base64 %}<small style="display:flex; align-items:center; gap:8px; margin-top:4px; color:#6ee7b7;">Foto adjunta guardada. <label style="color:#fca5a5; cursor:pointer; font-weight:600; margin:0;"><input type="checkbox" name="quitar_foto_base64" value="1"> Quitar adjunto</label></small>{% endif %}
       </div>
 
       <div class="field"><label>Especialidades / Lema</label><input type="text" name="lema_especialidades" value="{{ t.lema_especialidades }}"></div>
@@ -166,6 +168,8 @@
         <div class="field">
           <label>URL del Avatar en Imagen (PNG / JPG — Opcional)</label>
           <input type="url" name="avatar_imagen_url" value="{{ t.avatar_imagen_url }}" placeholder="https://solucioneshc.com/wp-content/uploads/.../avatar.png">
+          <input type="file" name="avatar_imagen_file" accept="image/*" style="margin-top:6px; font-size:12px;">
+          {% if t.avatar_imagen_base64 %}<small style="display:flex; align-items:center; gap:8px; margin-top:4px; color:#6ee7b7;">Avatar adjunto guardado. <label style="color:#fca5a5; cursor:pointer; font-weight:600; margin:0;"><input type="checkbox" name="quitar_avatar_base64" value="1"> Quitar adjunto</label></small>{% endif %}
         </div>
         <div class="field">
           <label>URL del Avatar en Video MP4 (Opcional — tiene prioridad)</label>

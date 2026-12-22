@@ -1,3 +1,10 @@
+def _guardar_imagen_b64(archivo):
+    if not archivo:
+        return ""
+    import base64
+    mime = archivo.content_type or "image/png"
+    return f"data:{mime};base64,{base64.b64encode(archivo.read()).decode('utf-8')}"
+
 from datetime import datetime, timedelta
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
@@ -306,6 +313,18 @@ def admin_gestionar_tarjeta(request, user_id):
         tarjeta.foto_url = (request.POST.get("foto_url") or request.POST.get("foto") or "").strip()
         tarjeta.avatar_imagen_url = request.POST.get("avatar_imagen_url", "").strip()
         tarjeta.video_avatar_url = request.POST.get("video_avatar_url", "").strip()
+        if request.POST.get("quitar_logo_base64"):
+            tarjeta.logo_empresa_base64 = ""
+        if request.POST.get("quitar_foto_base64"):
+            tarjeta.foto_base64 = ""
+        if request.POST.get("quitar_avatar_base64"):
+            tarjeta.avatar_imagen_base64 = ""
+        if request.FILES.get("logo_empresa_file"):
+            tarjeta.logo_empresa_base64 = _guardar_imagen_b64(request.FILES.get("logo_empresa_file"))
+        if request.FILES.get("foto_file"):
+            tarjeta.foto_base64 = _guardar_imagen_b64(request.FILES.get("foto_file"))
+        if request.FILES.get("avatar_imagen_file"):
+            tarjeta.avatar_imagen_base64 = _guardar_imagen_b64(request.FILES.get("avatar_imagen_file"))
         tarjeta.avatar_dialogo = request.POST.get("avatar_dialogo", "").strip()
 
         tarjeta.usar_html_personalizado = bool(request.POST.get("usar_html_personalizado"))
@@ -389,6 +408,18 @@ def cliente_editar_tarjeta(request):
         tarjeta.foto_url = (request.POST.get("foto_url") or request.POST.get("foto") or "").strip()
         tarjeta.avatar_imagen_url = request.POST.get("avatar_imagen_url", "").strip()
         tarjeta.video_avatar_url = request.POST.get("video_avatar_url", "").strip()
+        if request.POST.get("quitar_logo_base64"):
+            tarjeta.logo_empresa_base64 = ""
+        if request.POST.get("quitar_foto_base64"):
+            tarjeta.foto_base64 = ""
+        if request.POST.get("quitar_avatar_base64"):
+            tarjeta.avatar_imagen_base64 = ""
+        if request.FILES.get("logo_empresa_file"):
+            tarjeta.logo_empresa_base64 = _guardar_imagen_b64(request.FILES.get("logo_empresa_file"))
+        if request.FILES.get("foto_file"):
+            tarjeta.foto_base64 = _guardar_imagen_b64(request.FILES.get("foto_file"))
+        if request.FILES.get("avatar_imagen_file"):
+            tarjeta.avatar_imagen_base64 = _guardar_imagen_b64(request.FILES.get("avatar_imagen_file"))
         tarjeta.avatar_dialogo = request.POST.get("avatar_dialogo", "").strip()
         # Propuesta de valor, métricas y servicios comerciales
         tarjeta.propuesta_valor = request.POST.get("propuesta_valor", "").strip()
