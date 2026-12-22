@@ -644,6 +644,10 @@
         margin-bottom: 12px;
       }
     </style>
+      {% if t.foto_base64 or t.foto_url or t.logo_empresa_base64 or t.logo_empresa_url %}
+    <link rel="icon" href="{% firstof t.foto_base64 t.foto_url t.logo_empresa_base64 t.logo_empresa_url %}" />
+    <link rel="apple-touch-icon" href="{% firstof t.foto_base64 t.foto_url t.logo_empresa_base64 t.logo_empresa_url %}" />
+    {% endif %}
   </head>
   <body class="theme-{{ t.plantilla }}"{% if t.color_fondo_exterior or t.color_fondo_tarjeta or t.color_banner or t.color_fondo_inferior %} style="{% if t.color_fondo_exterior %}--bg-outer: {{ t.color_fondo_exterior }};{% endif %}{% if t.color_fondo_tarjeta %}--bg-card: {{ t.color_fondo_tarjeta }}; --bg-surface: {{ t.color_fondo_tarjeta }};{% endif %}{% if t.color_banner %}--banner-bg: {{ t.color_banner }};{% endif %}{% if t.color_fondo_inferior %}--bg-inferior: {{ t.color_fondo_inferior }};{% endif %}"{% endif %}>
     <main class="card-shell">
