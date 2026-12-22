@@ -318,6 +318,8 @@ def admin_gestionar_tarjeta(request, user_id):
         if request.POST.get("reset_colores"):
             tarjeta.color_fondo_exterior = ""
             tarjeta.color_fondo_tarjeta = ""
+            tarjeta.color_banner = ""
+            tarjeta.color_fondo_inferior = ""
         else:
             c_ext = (request.POST.get("color_fondo_exterior") or "").strip()
             c_card = (request.POST.get("color_fondo_tarjeta") or "").strip()
@@ -325,6 +327,12 @@ def admin_gestionar_tarjeta(request, user_id):
                 tarjeta.color_fondo_exterior = c_ext
             if c_card:
                 tarjeta.color_fondo_tarjeta = c_card
+            c_ban = (request.POST.get("color_banner") or "").strip()
+            c_inf = (request.POST.get("color_fondo_inferior") or "").strip()
+            if c_ban:
+                tarjeta.color_banner = c_ban
+            if c_inf:
+                tarjeta.color_fondo_inferior = c_inf
         if request.POST.get("quitar_logo_base64"):
             tarjeta.logo_empresa_base64 = ""
         if request.POST.get("quitar_foto_base64"):
@@ -425,6 +433,8 @@ def cliente_editar_tarjeta(request):
         if request.POST.get("reset_colores"):
             tarjeta.color_fondo_exterior = ""
             tarjeta.color_fondo_tarjeta = ""
+            tarjeta.color_banner = ""
+            tarjeta.color_fondo_inferior = ""
         else:
             c_ext = (request.POST.get("color_fondo_exterior") or "").strip()
             c_card = (request.POST.get("color_fondo_tarjeta") or "").strip()
@@ -432,6 +442,12 @@ def cliente_editar_tarjeta(request):
                 tarjeta.color_fondo_exterior = c_ext
             if c_card:
                 tarjeta.color_fondo_tarjeta = c_card
+            c_ban = (request.POST.get("color_banner") or "").strip()
+            c_inf = (request.POST.get("color_fondo_inferior") or "").strip()
+            if c_ban:
+                tarjeta.color_banner = c_ban
+            if c_inf:
+                tarjeta.color_fondo_inferior = c_inf
         if request.POST.get("quitar_logo_base64"):
             tarjeta.logo_empresa_base64 = ""
         if request.POST.get("quitar_foto_base64"):

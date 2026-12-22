@@ -204,6 +204,17 @@
             <input type="color" id="pick_card" name="color_fondo_tarjeta" value="{{ t.color_fondo_tarjeta|default:'#0f172a' }}" style="width:100%; height:40px; border-radius:8px; cursor:pointer; padding:2px;">
           </div>
         </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="field">
+            <label>Fragmento 1: Banner Superior</label>
+            <input type="color" id="pick_banner" name="color_banner" value="{{ t.color_banner|default:'#5b21b6' }}" style="width:100%; height:40px; border-radius:8px; cursor:pointer; padding:2px;">
+          </div>
+          <div class="field">
+            <label>Fragmento 3: Sección Inferior (Video/Mapa)</label>
+            <input type="color" id="pick_inf" name="color_fondo_inferior" value="{{ t.color_fondo_inferior|default:'#13112b' }}" style="width:100%; height:40px; border-radius:8px; cursor:pointer; padding:2px;">
+          </div>
+        </div>
+
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0 12px;">
           <span style="font-size:12px; color:#94a3b8;">Paletas rápidas:</span>
@@ -221,9 +232,11 @@
         </label>
 
         <script>
-          function setPaleta(ext, card) {
+          function setPaleta(ext, card, banner, inf) {
             document.getElementById("pick_ext").value = ext;
             document.getElementById("pick_card").value = card;
+            if (banner) document.getElementById("pick_banner").value = banner;
+            if (inf) document.getElementById("pick_inf").value = inf;
             var chk = document.querySelector('input[name="reset_colores"]');
             if (chk) chk.checked = false;
           }

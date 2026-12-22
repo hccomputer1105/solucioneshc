@@ -131,6 +131,8 @@ class TarjetaDigital(models.Model):
     youtube_url = models.URLField(blank=True, default="", help_text="Enlace de video de YouTube (opcional)")
     color_fondo_exterior = models.CharField(max_length=20, blank=True, default="")
     color_fondo_tarjeta = models.CharField(max_length=20, blank=True, default="")
+    color_banner = models.CharField(max_length=20, blank=True, default="")
+    color_fondo_inferior = models.CharField(max_length=20, blank=True, default="")
 
     avatar_dialogo = models.TextField(
         blank=True,

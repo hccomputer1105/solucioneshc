@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
   <head>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ t.nombre_completo }} | {{ t.cargo }}</title>
@@ -628,9 +629,23 @@
       }
           /* fix-bottom-pad */
       .card-shell, .card, main { padding-bottom: 92px; }
+          /* fix-fragmentos-shc */
+      #shc-extras-wrap {
+        background: var(--bg-inferior, transparent);
+        padding: 14px;
+        border-radius: 16px;
+        margin: 14px 0 18px !important;
+      }
+      .card-shell, .card, main {
+        padding-bottom: 32px !important;
+        overflow: visible;
+      }
+      .btn-share, a[href*="whatsapp"], button[onclick*="share"] {
+        margin-bottom: 12px;
+      }
     </style>
   </head>
-  <body class="theme-{{ t.plantilla }}"{% if t.color_fondo_exterior or t.color_fondo_tarjeta %} style="{% if t.color_fondo_exterior %}--bg-outer: {{ t.color_fondo_exterior }};{% endif %}{% if t.color_fondo_tarjeta %}--bg-card: {{ t.color_fondo_tarjeta }}; --bg-surface: {{ t.color_fondo_tarjeta }};{% endif %}"{% endif %}>
+  <body class="theme-{{ t.plantilla }}"{% if t.color_fondo_exterior or t.color_fondo_tarjeta or t.color_banner or t.color_fondo_inferior %} style="{% if t.color_fondo_exterior %}--bg-outer: {{ t.color_fondo_exterior }};{% endif %}{% if t.color_fondo_tarjeta %}--bg-card: {{ t.color_fondo_tarjeta }}; --bg-surface: {{ t.color_fondo_tarjeta }};{% endif %}{% if t.color_banner %}--banner-bg: {{ t.color_banner }};{% endif %}{% if t.color_fondo_inferior %}--bg-inferior: {{ t.color_fondo_inferior }};{% endif %}"{% endif %}>
     <main class="card-shell">
       <!-- 1. CABECERA: LOGO DE EMPRESA O NOMBRE -->
       <div class="card-banner">
@@ -978,7 +993,7 @@
             ytBox.onclick = function () {
               ytBox.onclick = null;
               ytBox.innerHTML =
-                '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0" ' +
+                '<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0" ' +
                 'style="position:absolute; inset:0; width:100%; height:100%; border:0;" ' +
                 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
             };
