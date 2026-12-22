@@ -7,6 +7,7 @@ urlpatterns = [
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
     path("dashboard/", views.dashboard_view, name="dashboard"),
+    path("dashboard/publicidad-portal/", views.admin_publicidad_portal, name="admin_publicidad_portal"),
     path("clientes-portafolio/crear/", views.crear_cliente_portafolio, name="crear_cliente_portafolio"),
     path("clientes-portafolio/toggle/<int:cliente_id>/", views.toggle_cliente_portafolio_web, name="toggle_cliente_portafolio_web"),
     path("clientes-portafolio/eliminar/<int:cliente_id>/", views.eliminar_cliente_portafolio, name="eliminar_cliente_portafolio"),

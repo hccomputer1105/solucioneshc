@@ -509,3 +509,27 @@ class ClientePortafolio(models.Model):
 
     def __str__(self):
         return self.nombre
+
+
+class PublicidadPortal(models.Model):
+    UBICACIONES = [
+        ("superior", "Banner Superior (antes de Mi Tarjeta Digital)"),
+        ("inferior", "Banner Inferior (despu?s de Mis Proyectos)"),
+    ]
+    activo = models.BooleanField(default=True)
+    ubicacion = models.CharField(max_length=20, choices=UBICACIONES, default="superior")
+    titulo = models.CharField(max_length=160)
+    texto_promocional = models.TextField(blank=True, default="")
+    imagen_base64 = models.TextField(blank=True, default="")
+    texto_boton = models.CharField(max_length=60, blank=True, default="Conocer m?s ?")
+    enlace_destino = models.URLField(blank=True, default="")
+    fecha_vencimiento = models.DateField(blank=True, null=True)
+    usar_html_personalizado = models.BooleanField(default=False)
+    codigo_html_personalizado = models.TextField(blank=True, default="")
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-creado_en"]
+
+    def __str__(self):
+        return self.titulo
