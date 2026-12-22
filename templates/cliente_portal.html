@@ -57,6 +57,24 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <a href="{% url 'ver_tarjeta_publica' tarjeta.slug %}" target="_blank" class="btn btn-cyan">Ver Tarjeta</a>
           <a href="{% url 'cliente_editar_tarjeta' %}" class="btn btn-ghost">Editar Datos</a>
+          <a href="https://wa.me/584143691615?text=Hola%2C%20necesito%20ayuda%20con%20mi%20Tarjeta%20Digital%20en%20el%20Portal%20Cliente" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border-radius:8px; background:#16a34a; color:#ffffff; font-size:13px; font-weight:700; text-decoration:none;">Contactar Administrador (WhatsApp)</a>
+          {% if t.fecha_vencimiento %}
+          <p style="margin:6px 0 10px; font-size:13px; color:#cbd5e1;">
+            Vencimiento: <strong style="color:#f8fafc;">{{ t.fecha_vencimiento|date:"d/m/Y" }}</strong>
+            {% if t.dias_restantes is not None %}
+              ? <strong style="color:{% if t.dias_restantes <= 5 %}#fca5a5{% else %}#6ee7b7{% endif %};">{{ t.dias_restantes }} días restantes</strong>
+            {% elif dias_restantes is not None %}
+              ? <strong style="color:{% if dias_restantes <= 5 %}#fca5a5{% else %}#6ee7b7{% endif %};">{{ dias_restantes }} días restantes</strong>
+            {% endif %}
+          </p>
+          {% elif tarjeta.fecha_vencimiento %}
+          <p style="margin:6px 0 10px; font-size:13px; color:#cbd5e1;">
+            Vencimiento: <strong style="color:#f8fafc;">{{ tarjeta.fecha_vencimiento|date:"d/m/Y" }}</strong>
+            {% if tarjeta.dias_restantes is not None %}
+              ? <strong style="color:{% if tarjeta.dias_restantes <= 5 %}#fca5a5{% else %}#6ee7b7{% endif %};">{{ tarjeta.dias_restantes }} días restantes</strong>
+            {% endif %}
+          </p>
+          {% endif %}
         </div>
       </div>
       {% endif %}
