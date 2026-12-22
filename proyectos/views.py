@@ -123,6 +123,9 @@ def dashboard_view(request):
         mis_proyectos = Proyecto.objects.filter(cliente_usuario=request.user)
         tarjeta = TarjetaDigital.objects.filter(usuario=request.user).first()
         publicidad = PublicidadBanner.objects.filter(usuario=request.user).first()
+        anuncio_portal = PublicidadPortal.objects.filter(activo=True).filter(
+            Q(fecha_vencimiento__isnull=True) | Q(fecha_vencimiento__gte=timezone.now().date())
+        ).first()
         return render(request, "cliente_portal.html", {
             "proyectos": mis_proyectos,
             "tarjeta": tarjeta,
@@ -951,3 +954,60 @@ def editar_cliente_portafolio(request, cliente_id):
             c.logo_base64 = f"data:{mime};base64,{base64.b64encode(contenido).decode('utf-8')}"
         c.save()
     return redirect("dashboard")
+
+
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.utils import timezone
+from django.db.models import Q
+from .models import PublicidadPortal
+
+def _es_admin_portal(user):
+    return user.is_authenticated and (user.is_staff or user.is_superuser)
+
+@login_required
+@user_passes_test(_es_admin_portal)
+def admin_publicidad_portal(request):
+    anuncio = PublicidadPortal.objects.first()
+    if request.method == "POST":
+        if request.POST.get("accion") == "eliminar" and anuncio:
+            anuncio.delete()
+            return redirect("admin_publicidad_portal")
+
+        if not anuncio:
+            anuncio = PublicidadPortal()
+
+        anuncio.activo = bool(request.POST.get("activo"))
+        anuncio.ubicacion = (request.POST.get("ubicacion") or "superior").strip()
+        anuncio.titulo = (request.POST.get("titulo") or "").strip()
+        anuncio.texto_promocional = (request.POST.get("texto_promocional") or "").strip()
+        anuncio.texto_boton = (request.POST.get("texto_boton") or "Conocer m?s ?").strip()
+        enlace = (request.POST.get("enlace_destino") or "").strip()
+        if enlace and not enlace.startswith(("http://", "https://")):
+            enlace = "https://" + enlace
+        anuncio.enlace_destino = enlace
+
+        fecha_str = (request.POST.get("fecha_vencimiento") or "").strip()
+        anuncio.fecha_vencimiento = fecha_str if fecha_str else None
+
+        anuncio.usar_html_personalizado = bool(request.POST.get("usar_html_personalizado"))
+        anuncio.codigo_html_personalizado = (request.POST.get("codigo_html_personalizado") or "").strip()
+
+        if request.POST.get("quitar_imagen"):
+            anuncio.imagen_base64 = ""
+        if request.FILES.get("imagen_banner"):
+            archivo = request.FILES["imagen_banner"]
+            import base64
+            mime = archivo.content_type or "image/png"
+            anuncio.imagen_base64 = f"data:{mime};base64,{base64.b64encode(archivo.read()).decode('utf-8')}"
+
+        anuncio.save()
+        return redirect("admin_publicidad_portal")
+
+    dias_restantes = None
+    if anuncio and anuncio.fecha_vencimiento:
+        dias_restantes = (anuncio.fecha_vencimiento - timezone.now().date()).days
+
+    return render(request, "admin_publicidad_portal.html", {
+        "anuncio": anuncio,
+        "dias_restantes": dias_restantes,
+    })
