@@ -8,25 +8,21 @@
     * { box-sizing: border-box; font-family: "Inter", system-ui, sans-serif; }
     body { background: #060b16; color: #f8fafc; margin: 0; padding: 28px 16px; }
     .card {
-      max-width: 780px; margin: 0 auto; background: #0c1222;
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 26px;
+      max-width: 820px; margin: 0 auto 22px; background: #0c1222;
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px;
     }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-    h1 { font-size: 22px; margin: 0; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    h1 { font-size: 21px; margin: 0; }
     h1 span { color: #38bdf8; }
+    h2 { font-size: 17px; margin: 0 0 14px; color: #f8fafc; }
     .btn-back {
       background: #1e293b; color: #f8fafc; border: 1px solid rgba(255,255,255,0.1);
       padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;
     }
     .toggle-box {
-      display: flex; align-items: center; gap: 10px; padding: 14px 16px;
+      display: flex; align-items: center; gap: 10px; padding: 13px 16px;
       border-radius: 12px; border: 1px solid #0f766e; background: rgba(15,118,110,0.12);
       margin-bottom: 14px; font-size: 13.5px; cursor: pointer;
-    }
-    .info-bar {
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.28);
-      background: rgba(14,165,233,0.08); margin-bottom: 18px; font-size: 13px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -46,41 +42,63 @@
       padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer;
     }
     .btn-save:hover { background: #0ea5e9; }
-    .preview-img { max-height: 110px; border-radius: 8px; margin-top: 8px; border: 1px solid rgba(255,255,255,0.12); }
+    .preview-img { max-height: 100px; border-radius: 8px; margin-top: 8px; border: 1px solid rgba(255,255,255,0.12); }
+
+    /* Lista inferior de anuncios */
+    .ad-list { display: grid; gap: 12px; }
+    .ad-item {
+      display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center;
+      background: #070d19; border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px;
+    }
+    @media (max-width: 640px) { .ad-item { grid-template-columns: 1fr; } }
+    .ad-thumb { width: 120px; height: 74px; object-fit: cover; border-radius: 8px; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #94a3b8; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; margin-right: 6px;
+    }
+    .badge-on { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .badge-off { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .badge-pos { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); }
+    .ad-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-sm {
+      padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; border: none; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn-edit { background: #2563eb; color: #fff; }
+    .btn-toggle-on { background: #059669; color: #fff; }
+    .btn-toggle-off { background: #d97706; color: #fff; }
+    .btn-del { background: #dc2626; color: #fff; }
+    .empty { text-align: center; color: #94a3b8; font-size: 13.5px; padding: 18px; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
-      <h1>Publicidad Global ? <span>Portal Cliente</span></h1>
-      <a href="/dashboard/" class="btn-back">? Volver</a>
+      <h1>
+        {% if anuncio %}Editar Publicidad ? <span>{{ anuncio.titulo }}</span>{% else %}Crear Nueva Publicidad ? <span>Portal Cliente</span>{% endif %}
+      </h1>
+      <div style="display:flex; gap:8px;">
+        {% if anuncio %}
+          <a href="{% url 'admin_publicidad_portal' %}" class="btn-back">Cancelar edici?n</a>
+        {% endif %}
+        <a href="/dashboard/" class="btn-back">? Volver</a>
+      </div>
     </div>
 
     <form method="POST" enctype="multipart/form-data">
       {% csrf_token %}
+      <input type="hidden" name="accion" value="guardar" />
+      {% if anuncio %}<input type="hidden" name="anuncio_id" value="{{ anuncio.id }}" />{% endif %}
 
       <label class="toggle-box">
         <input type="checkbox" name="activo" {% if not anuncio or anuncio.activo %}checked{% endif %} />
-        Habilitar este anuncio en el perfil de todos los usuarios
+        Habilitar este anuncio para que lo vean los usuarios
       </label>
-
-      <div class="info-bar">
-        <span>Alcance: <strong style="color:#38bdf8;">Todos los perfiles de usuario</strong></span>
-        <span>Vigencia actual:
-          {% if dias_restantes is not None %}
-            <strong>{% if dias_restantes >= 0 %}{{ dias_restantes }} d?as restantes{% else %}Vencido{% endif %}</strong>
-          {% else %}
-            <strong>Sin l?mite de fecha</strong>
-          {% endif %}
-        </span>
-      </div>
 
       <div class="grid-2">
         <div class="field">
           <label>Ubicaci?n en el Portal Cliente</label>
           <select name="ubicacion">
-            <option value="superior" {% if anuncio.ubicacion == "superior" %}selected{% endif %}>Banner Superior (antes de Mi Tarjeta Digital)</option>
-            <option value="inferior" {% if anuncio.ubicacion == "inferior" %}selected{% endif %}>Banner Inferior (despu?s de Mis Proyectos)</option>
+            <option value="superior" {% if not anuncio or anuncio.ubicacion == "superior" %}selected{% endif %}>Banner Superior (arriba de Mi Tarjeta Digital)</option>
+            <option value="inferior" {% if anuncio.ubicacion == "inferior" %}selected{% endif %}>Banner Inferior (debajo de Mis Proyectos)</option>
           </select>
         </div>
         <div class="field">
@@ -128,11 +146,74 @@
           <input type="checkbox" name="usar_html_personalizado" {% if anuncio.usar_html_personalizado %}checked{% endif %} />
           Modo Avanzado: Usar c?digo HTML personalizado
         </label>
-        <textarea name="codigo_html_personalizado" rows="4" placeholder="Pega aqu? c?digo HTML personalizado si deseas un banner a medida...">{{ anuncio.codigo_html_personalizado|default:'' }}</textarea>
+        <textarea name="codigo_html_personalizado" rows="3" placeholder="Pega aqu? c?digo HTML personalizado si deseas un banner a medida...">{{ anuncio.codigo_html_personalizado|default:'' }}</textarea>
       </div>
 
-      <button type="submit" class="btn-save">Guardar Publicidad del Portal Cliente</button>
+      <button type="submit" class="btn-save">
+        {% if anuncio %}Guardar Cambios del Anuncio{% else %}+ Crear y Guardar Publicidad{% endif %}
+      </button>
     </form>
+  </div>
+
+  <!-- Lista inferior de publicidades creadas -->
+  <div class="card">
+    <h2>Publicidades Creadas ({{ anuncios|length }})</h2>
+    {% if anuncios %}
+      <div class="ad-list">
+        {% for a in anuncios %}
+          <div class="ad-item">
+            {% if a.imagen_base64 %}
+              <img src="{{ a.imagen_base64 }}" alt="{{ a.titulo }}" class="ad-thumb" />
+            {% else %}
+              <div class="ad-thumb">Sin imagen</div>
+            {% endif %}
+
+            <div>
+              <div style="margin-bottom:4px;">
+                {% if a.activo %}
+                  <span class="badge badge-on">Habilitada</span>
+                {% else %}
+                  <span class="badge badge-off">Deshabilitada</span>
+                {% endif %}
+                <span class="badge badge-pos">{% if a.ubicacion == "superior" %}Superior{% else %}Inferior{% endif %}</span>
+                {% if a.fecha_vencimiento %}
+                  <span style="font-size:11.5px; color:#94a3b8;">Vence: {{ a.fecha_vencimiento|date:"d/m/Y" }}</span>
+                {% else %}
+                  <span style="font-size:11.5px; color:#94a3b8;">Sin vencimiento</span>
+                {% endif %}
+              </div>
+
+              <div style="font-size:15px; font-weight:700; color:#f8fafc;">{{ a.titulo }}</div>
+              {% if a.texto_promocional %}
+                <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">{{ a.texto_promocional|truncatechars:140 }}</div>
+              {% endif %}
+
+              <div class="ad-actions">
+                <a href="?editar={{ a.id }}" class="btn-sm btn-edit">Editar</a>
+
+                <form method="POST" style="margin:0;">
+                  {% csrf_token %}
+                  <input type="hidden" name="accion" value="toggle" />
+                  <input type="hidden" name="anuncio_id" value="{{ a.id }}" />
+                  <button type="submit" class="btn-sm {% if a.activo %}btn-toggle-off{% else %}btn-toggle-on{% endif %}">
+                    {% if a.activo %}Deshabilitar{% else %}Habilitar{% endif %}
+                  </button>
+                </form>
+
+                <form method="POST" style="margin:0;" onsubmit="return confirm('?Eliminar esta publicidad permanentemente?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="accion" value="eliminar" />
+                  <input type="hidden" name="anuncio_id" value="{{ a.id }}" />
+                  <button type="submit" class="btn-sm btn-del">Eliminar</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">A?n no has creado publicidades para el Portal Cliente.</div>
+    {% endif %}
   </div>
 </body>
 </html>

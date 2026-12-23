@@ -123,10 +123,16 @@ def dashboard_view(request):
         mis_proyectos = Proyecto.objects.filter(cliente_usuario=request.user)
         tarjeta = TarjetaDigital.objects.filter(usuario=request.user).first()
         publicidad = PublicidadBanner.objects.filter(usuario=request.user).first()
-        anuncio_portal = PublicidadPortal.objects.filter(activo=True).filter(
-            Q(fecha_vencimiento__isnull=True) | Q(fecha_vencimiento__gte=timezone.now().date())
-        ).first()
+        _hoy_pub = timezone.now().date()
+        _anuncios_act = PublicidadPortal.objects.filter(activo=True).filter(
+            Q(fecha_vencimiento__isnull=True) | Q(fecha_vencimiento__gte=_hoy_pub)
+        ).order_by('-creado_en')
+        anuncios_portal_sup = [a for a in _anuncios_act if a.ubicacion == 'superior']
+        anuncios_portal_inf = [a for a in _anuncios_act if a.ubicacion == 'inferior']
         return render(request, "cliente_portal.html", {
+            "anuncios_portal_sup": anuncios_portal_sup,
+            "anuncios_portal_inf": anuncios_portal_inf,
+
             "proyectos": mis_proyectos,
             "tarjeta": tarjeta,
             "publicidad": publicidad,
@@ -967,20 +973,34 @@ def _es_admin_portal(user):
 @login_required
 @user_passes_test(_es_admin_portal)
 def admin_publicidad_portal(request):
-    anuncio = PublicidadPortal.objects.first()
+    edit_id = request.GET.get("editar") or request.POST.get("anuncio_id")
+    anuncio_edit = PublicidadPortal.objects.filter(id=edit_id).first() if (edit_id and str(edit_id).isdigit()) else None
+
     if request.method == "POST":
-        if request.POST.get("accion") == "eliminar" and anuncio:
-            anuncio.delete()
+        accion = request.POST.get("accion", "guardar")
+
+        if accion == "eliminar":
+            del_id = request.POST.get("anuncio_id")
+            if del_id and str(del_id).isdigit():
+                PublicidadPortal.objects.filter(id=del_id).delete()
             return redirect("admin_publicidad_portal")
 
-        if not anuncio:
-            anuncio = PublicidadPortal()
+        if accion == "toggle":
+            tog_id = request.POST.get("anuncio_id")
+            obj = PublicidadPortal.objects.filter(id=tog_id).first() if (tog_id and str(tog_id).isdigit()) else None
+            if obj:
+                obj.activo = not obj.activo
+                obj.save()
+            return redirect("admin_publicidad_portal")
 
+        # Crear nuevo o actualizar existente
+        anuncio = anuncio_edit if anuncio_edit else PublicidadPortal()
         anuncio.activo = bool(request.POST.get("activo"))
         anuncio.ubicacion = (request.POST.get("ubicacion") or "superior").strip()
         anuncio.titulo = (request.POST.get("titulo") or "").strip()
         anuncio.texto_promocional = (request.POST.get("texto_promocional") or "").strip()
         anuncio.texto_boton = (request.POST.get("texto_boton") or "Conocer m?s ?").strip()
+
         enlace = (request.POST.get("enlace_destino") or "").strip()
         if enlace and not enlace.startswith(("http://", "https://")):
             enlace = "https://" + enlace
@@ -1003,11 +1023,13 @@ def admin_publicidad_portal(request):
         anuncio.save()
         return redirect("admin_publicidad_portal")
 
-    dias_restantes = None
-    if anuncio and anuncio.fecha_vencimiento:
-        dias_restantes = (anuncio.fecha_vencimiento - timezone.now().date()).days
+    anuncios = list(PublicidadPortal.objects.all().order_by("-creado_en"))
+    hoy = timezone.now().date()
+    for a in anuncios:
+        a.dias_restantes = (a.fecha_vencimiento - hoy).days if a.fecha_vencimiento else None
 
     return render(request, "admin_publicidad_portal.html", {
-        "anuncio": anuncio,
-        "dias_restantes": dias_restantes,
+        "anuncio": anuncio_edit,
+        "anuncios": anuncios,
+        "hoy": hoy,
     })

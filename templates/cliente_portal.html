@@ -51,16 +51,7 @@
     {% if tarjeta or publicidad %}
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:24px;">
       {% if tarjeta %}
-      
-      {% if anuncio_portal %}
-      <div style="max-width:720px; margin:0 auto 18px; background:#0c1222; border:1px solid rgba(56,189,248,0.28); border-radius:14px; overflow:hidden;">
-        {% if anuncio_portal.usar_html_personalizado and anuncio_portal.codigo_html_personalizado %}
-          {{ anuncio_portal.codigo_html_personalizado|safe }}
-        {% else %}
-          {% if anuncio_portal.imagen_base64 %}
-            <img src="{{ anuncio_portal.imagen_base64 }}" alt="{{ anuncio_portal.titulo }}" style="width:100%; max-height:220px; object-fit:cover; display:block;" />
-          {% endif %}
-          <div style="padding:16px;">
+<div style="padding:16px;">
             <div style="font-size:16px; font-weight:800; color:#f8fafc; margin-bottom:6px;">{{ anuncio_portal.titulo }}</div>
             {% if anuncio_portal.texto_promocional %}
               <p style="font-size:13.5px; color:#cbd5e1; margin:0 0 12px;">{{ anuncio_portal.texto_promocional }}</p>
@@ -70,6 +61,31 @@
             {% endif %}
           </div>
         {% endif %}
+      </div>
+      {% endif %}
+
+      {% if anuncios_portal_sup %}
+      <div style="max-width:760px; margin:0 auto 20px; display:grid; gap:14px;">
+        {% for ap in anuncios_portal_sup %}
+        <div style="background:#0c1222; border:1px solid rgba(56,189,248,0.28); border-radius:14px; overflow:hidden;">
+          {% if ap.usar_html_personalizado and ap.codigo_html_personalizado %}
+            {{ ap.codigo_html_personalizado|safe }}
+          {% else %}
+            {% if ap.imagen_base64 %}
+              <img src="{{ ap.imagen_base64 }}" alt="{{ ap.titulo }}" style="width:100%; max-height:240px; object-fit:cover; display:block;" />
+            {% endif %}
+            <div style="padding:16px;">
+              <div style="font-size:16px; font-weight:800; color:#f8fafc; margin-bottom:6px;">{{ ap.titulo }}</div>
+              {% if ap.texto_promocional %}
+                <p style="font-size:13.5px; color:#cbd5e1; margin:0 0 12px;">{{ ap.texto_promocional }}</p>
+              {% endif %}
+              {% if ap.enlace_destino %}
+                <a href="{{ ap.enlace_destino }}" target="_blank" rel="noopener" style="display:inline-block; padding:9px 14px; border-radius:8px; background:#38bdf8; color:#031120; font-size:13px; font-weight:700; text-decoration:none;">{{ ap.texto_boton|default:"Conocer m?s ?" }}</a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+        {% endfor %}
       </div>
       {% endif %}
 <div class="card" style="margin-bottom:0;">
@@ -134,5 +150,31 @@
     </div>
     {% endfor %}
   </main>
+
+      {% if anuncios_portal_inf %}
+      <div style="max-width:760px; margin:22px auto 0; display:grid; gap:14px;">
+        {% for ap in anuncios_portal_inf %}
+        <div style="background:#0c1222; border:1px solid rgba(56,189,248,0.28); border-radius:14px; overflow:hidden;">
+          {% if ap.usar_html_personalizado and ap.codigo_html_personalizado %}
+            {{ ap.codigo_html_personalizado|safe }}
+          {% else %}
+            {% if ap.imagen_base64 %}
+              <img src="{{ ap.imagen_base64 }}" alt="{{ ap.titulo }}" style="width:100%; max-height:240px; object-fit:cover; display:block;" />
+            {% endif %}
+            <div style="padding:16px;">
+              <div style="font-size:16px; font-weight:800; color:#f8fafc; margin-bottom:6px;">{{ ap.titulo }}</div>
+              {% if ap.texto_promocional %}
+                <p style="font-size:13.5px; color:#cbd5e1; margin:0 0 12px;">{{ ap.texto_promocional }}</p>
+              {% endif %}
+              {% if ap.enlace_destino %}
+                <a href="{{ ap.enlace_destino }}" target="_blank" rel="noopener" style="display:inline-block; padding:9px 14px; border-radius:8px; background:#38bdf8; color:#031120; font-size:13px; font-weight:700; text-decoration:none;">{{ ap.texto_boton|default:"Conocer m?s ?" }}</a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
 </body>
 </html>
