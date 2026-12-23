@@ -1,3 +1,4 @@
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 def _guardar_imagen_b64(archivo):
     if not archivo:
         return ""
@@ -261,6 +262,7 @@ def eliminar_app_demo(request, pk):
 
 
 # 6. TARJETAS DIGITALES: VISTA PÚBLICA
+@xframe_options_sameorigin
 def ver_tarjeta_publica(request, slug):
     tarjeta = get_object_or_404(TarjetaDigital, slug=slug)
 
