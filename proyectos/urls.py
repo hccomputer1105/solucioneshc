@@ -1,3 +1,4 @@
+from . import views_pagos_tarjeta
 from . import views_registro_tarjeta
 from . import views_publicidad_web
 from . import views_tienda
@@ -57,4 +58,9 @@ urlpatterns += [
 
 urlpatterns += [
     path('registro-tarjeta/', views_registro_tarjeta.registro_tarjeta_view, name='registro_tarjeta'),
+]
+
+urlpatterns += [
+    path('mi-tarjeta/pagar/', views_pagos_tarjeta.notificar_pago_tarjeta_view, name='notificar_pago_tarjeta'),
+    path('pagos-tarjetas-admin/', views_pagos_tarjeta.pagos_tarjetas_admin_view, name='pagos_tarjetas_admin'),
 ]

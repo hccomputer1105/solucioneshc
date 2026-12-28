@@ -1,0 +1,140 @@
+﻿<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notificar Pago de Tarjeta Digital</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body { background: #060b16; color: #f1f5f9; padding: 24px 16px; }
+      a { color: #38bdf8; text-decoration: none; }
+      .container { max-width: 1020px; margin: 0 auto; }
+      .back { display: inline-block; margin-bottom: 14px; font-size: 13px; color: #94a3b8; }
+      .msg { padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 13px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #a7f3d0; }
+      .msg.error { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: #fecaca; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+      @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+      .card { background: #0f172a; border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 20px; }
+      .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(14,165,233,0.16); color: #7dd3fc; margin-bottom: 8px; }
+      .box { background: #0b1220; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 13px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+      .box img { max-width: 180px; border-radius: 10px; margin-top: 8px; background: #fff; padding: 4px; display: block; }
+      h1 { font-size: 22px; margin-bottom: 4px; }
+      h2 { font-size: 17px; margin-bottom: 10px; }
+      label { display: block; font-size: 12px; color: #94a3b8; margin: 11px 0 5px; }
+      input, select {
+        width: 100%; padding: 10px 12px; border-radius: 9px;
+        border: 1px solid rgba(255,255,255,0.12); background: #081122; color: #f8fafc; font-size: 13.5px;
+      }
+      .btn {
+        width: 100%; margin-top: 16px; padding: 12px; border: none; border-radius: 10px;
+        background: #0284c7; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+      }
+      .btn:hover { background: #0369a1; }
+      table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+      th, td { padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+      th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+      .st { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+      .st.pendiente { background: rgba(245,158,11,0.18); color: #fde68a; }
+      .st.aprobado { background: rgba(34,197,94,0.18); color: #86efac; }
+      .st.rechazado { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a class="back" href="/dashboard/">&larr; Volver a Mi Panel</a>
+
+      {% if messages %}
+        {% for m in messages %}
+          <div class="msg {{ m.tags }}">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="grid">
+        <div class="card">
+          <span class="pill">Renovaci&oacute;n de Tarjeta Digital</span>
+          <h1>{{ tarjeta.codigo_suscripcion }}</h1>
+          <p style="font-size:13px; color:#94a3b8;">Vencimiento actual: <strong style="color:#f8fafc;">{{ tarjeta.fecha_vencimiento|date:"d/m/Y" }}</strong></p>
+
+          <div class="box">
+            <strong style="color:#38bdf8;">Binance Pay</strong><br />
+            {% if config.binance_id %}Pay ID: {{ config.binance_id }}<br />{% endif %}
+            {% if config.binance_correo %}Correo: {{ config.binance_correo }}<br />{% endif %}
+            {% if config.binance_qr_base64 %}
+              <img src="{{ config.binance_qr_base64 }}" alt="QR Binance" />
+            {% endif %}
+          </div>
+
+          <div class="box">
+            <strong style="color:#38bdf8;">PayPal</strong><br />
+            {% if config.paypal_url %}<a href="{{ config.paypal_url }}" target="_blank" rel="noopener">{{ config.paypal_url }}</a><br />{% endif %}
+            {% if config.paypal_correo %}Correo: {{ config.paypal_correo }}{% endif %}
+            {% if not config.paypal_url and not config.paypal_correo %}<span style="color:#94a3b8;">No configurado.</span>{% endif %}
+          </div>
+
+          <div class="box">
+            <strong style="color:#38bdf8;">Pago M&oacute;vil (Venezuela)</strong><br />
+            {% if config.pago_movil_banco %}Banco: {{ config.pago_movil_banco }}<br />{% endif %}
+            {% if config.pago_movil_cedula %}C&eacute;dula/RIF: {{ config.pago_movil_cedula }}<br />{% endif %}
+            {% if config.pago_movil_telefono %}Tel&eacute;fono: {{ config.pago_movil_telefono }}<br />{% endif %}
+            {% if config.tasa_bs_usd %}<span style="color:#94a3b8;">Tasa ref: Bs. {{ config.tasa_bs_usd }} / USD</span>{% endif %}
+            {% if config.pago_movil_qr_base64 %}
+              <img src="{{ config.pago_movil_qr_base64 }}" alt="QR Pago Movil" />
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Reportar Pago y Renovar</h2>
+          <p style="font-size:13px; color:#94a3b8;">Env&iacute;a los datos de tu pago. Al validarlo, tu suscripci&oacute;n se renovar&aacute; autom&aacute;ticamente.</p>
+
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label>Plan a renovar *</label>
+            <select name="plan_solicitado" required>
+              <option value="mensual">Plan Mensual (30 d&iacute;as)</option>
+              <option value="anual">Plan Anual (365 d&iacute;as)</option>
+            </select>
+
+            <label>M&eacute;todo de pago *</label>
+            <select name="metodo_pago" required>
+              <option value="Pago Móvil (Venezuela)">Pago M&oacute;vil (Venezuela)</option>
+              <option value="Binance Pay">Binance Pay</option>
+              <option value="PayPal">PayPal</option>
+              <option value="Transferencia / Otro">Transferencia / Otro</option>
+            </select>
+
+            <label>Monto pagado *</label>
+            <input type="text" name="monto" required placeholder="Ej: $10 USD o Bs. 949" />
+
+            <label>N&uacute;mero de referencia / Order ID *</label>
+            <input type="text" name="referencia" required placeholder="&Uacute;ltimos d&iacute;gitos o ID de transacci&oacute;n" />
+
+            <label>Captura del comprobante (opcional)</label>
+            <input type="file" name="comprobante" accept="image/*,.pdf" />
+
+            <button type="submit" class="btn">Enviar Comprobante</button>
+          </form>
+
+          {% if mis_pagos %}
+            <h3 style="margin-top:22px; font-size:14px; color:#cbd5e1;">Historial de mis pagos</h3>
+            <table>
+              <thead>
+                <tr><th>Fecha</th><th>Plan</th><th>Ref</th><th>Estado</th></tr>
+              </thead>
+              <tbody>
+                {% for p in mis_pagos %}
+                  <tr>
+                    <td>{{ p.fecha_reporte|date:"d/m/Y" }}</td>
+                    <td>{{ p.get_plan_solicitado_display }}</td>
+                    <td>{{ p.referencia }}</td>
+                    <td><span class="st {{ p.estado }}">{{ p.get_estado_display }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -98,6 +98,7 @@
           <a href="{% url 'ver_tarjeta_publica' tarjeta.slug %}" target="_blank" class="btn btn-cyan">Ver Tarjeta</a>
           <a href="{% url 'cliente_editar_tarjeta' %}" class="btn btn-ghost">Editar Datos</a>
           <a href="https://wa.me/584143691615?text=Hola%2C%20necesito%20ayuda%20con%20mi%20Tarjeta%20Digital%20en%20el%20Portal%20Cliente" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border-radius:8px; background:#16a34a; color:#ffffff; font-size:13px; font-weight:700; text-decoration:none;">Contactar Administrador (WhatsApp)</a>
+          <a href="/mi-tarjeta/pagar/" style="display:inline-flex; align-items:center; justify-content:center; padding:9px 14px; border-radius:8px; background:#0284c7; color:#fff; font-size:13px; font-weight:700; text-decoration:none;">Notificar Pago</a>
           {% if t.fecha_vencimiento %}
           <p style="margin:6px 0 10px; font-size:13px; color:#cbd5e1;">
             Vencimiento: <strong style="color:#f8fafc;">{{ t.fecha_vencimiento|date:"d/m/Y" }}</strong>
