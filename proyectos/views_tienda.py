@@ -296,8 +296,20 @@ def descargas_detalle_view(request, slug):
         nombre = request.POST.get("nombre_cliente", "").strip()
         referencia = request.POST.get("referencia_pago", "").strip()
         metodo = request.POST.get("metodo_pago", "pago_movil")
+        comprobante_b64 = _archivo_a_base64(request.FILES.get("comprobante"))
+        ref_duplicada = OrdenDescarga.objects.filter(
+            referencia_pago__iexact=referencia
+        ).exclude(estado="rechazado").exists() if referencia else False
+        comp_duplicado = OrdenDescarga.objects.filter(
+            comprobante_base64=comprobante_b64
+        ).exclude(estado="rechazado").exists() if comprobante_b64 else False
+
         if not nombre or not referencia:
-            messages.error(request, "Debes indicar tu nombre y el número de referencia del pago.")
+            messages.error(request, "Debes indicar tu nombre y el n\u00famero de referencia del pago.")
+        elif ref_duplicada:
+            messages.error(request, f"El n\u00famero de referencia '{referencia}' ya fue registrado en otra orden.")
+        elif comp_duplicado:
+            messages.error(request, "Esta captura de comprobante ya fue utilizada en otra orden.")
         else:
             orden = OrdenDescarga.objects.create(
                 recurso=recurso,
@@ -308,7 +320,7 @@ def descargas_detalle_view(request, slug):
                 monto_pagado=request.POST.get("monto_pagado", "").strip(),
                 referencia_pago=referencia,
                 banco_emisor=request.POST.get("banco_emisor", "").strip(),
-                comprobante_base64=_archivo_a_base64(request.FILES.get("comprobante")),
+                comprobante_base64=comprobante_b64,
             )
             return redirect("descargas_orden", token=orden.token)
 
