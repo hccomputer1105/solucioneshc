@@ -1,3 +1,4 @@
+from . import views_publicidad_web
 from . import views_tienda
 from .views import creador_publicidad_view, api_mejorar_copy
 from django.urls import path
@@ -45,4 +46,9 @@ urlpatterns += [
     path('descargas/', views_tienda.descargas_landing_view, name='descargas_landing'),
     path('descargas/orden/<uuid:token>/', views_tienda.descargas_orden_view, name='descargas_orden'),
     path('descargas/<slug:slug>/', views_tienda.descargas_detalle_view, name='descargas_detalle'),
+]
+
+urlpatterns += [
+    path('publicidad-web-admin/', views_publicidad_web.publicidad_web_admin_view, name='publicidad_web_admin'),
+    path('api/publicidad-web/', views_publicidad_web.api_publicidad_web, name='api_publicidad_web'),
 ]

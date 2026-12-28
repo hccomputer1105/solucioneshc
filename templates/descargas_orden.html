@@ -45,7 +45,7 @@
       <p>Guarda esta página: apenas validemos el pago, recarga aquí mismo y aparecerá el botón de descarga de MEGA.</p>
       {% if config.whatsapp_admin %}
         <a class="btn btn-green" target="_blank" rel="noopener"
-           href="https://wa.me/{{ config.whatsapp_admin }}?text=Hola,%20acabo%20de%20reportar%20el%20pago%20con%20código%20{{ orden.codigo }}%20para%20{{ orden.recurso.titulo|urlencode }}.">
+           href="https://wa.me/{{ config.whatsapp_admin }}?text=Hola,%20acabo%20de%20reportar%20mi%20pago.%0ACodigo:%20{{ orden.codigo }}%0ARecurso:%20{{ orden.recurso.titulo|urlencode }}%0ANombre:%20{{ orden.nombre_cliente|urlencode }}%0AMetodo:%20{{ orden.get_metodo_pago_display|urlencode }}%0AMonto:%20{{ orden.monto_pagado|default:"-"|urlencode }}%0AReferencia:%20{{ orden.referencia_pago|urlencode }}%0AEstado/Descarga:%20{{ request.scheme }}://{{ request.get_host }}/descargas/orden/{{ orden.token }}/">
           Notificar por WhatsApp
         </a>
       {% endif %}

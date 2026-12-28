@@ -639,3 +639,31 @@ class OrdenDescarga(models.Model):
 
     def __str__(self):
         return f"{self.codigo} - {self.recurso.titulo} [{self.estado}]"
+
+
+# --- MODULO: PUBLICIDAD WEB (WORDPRESS) ---
+class PublicidadWeb(models.Model):
+    TIPOS_MEDIA = [
+        ("imagen", "Imagen"),
+        ("video", "Video (URL MP4 o YouTube)"),
+    ]
+
+    titulo = models.CharField(max_length=160)
+    tipo_media = models.CharField(max_length=20, choices=TIPOS_MEDIA, default="imagen")
+    imagen_base64 = models.TextField(blank=True, default="")
+    video_url = models.URLField(max_length=500, blank=True, default="")
+    url_destino = models.URLField(max_length=500, blank=True, default="")
+    texto_boton = models.CharField(max_length=60, blank=True, default="Ver mas")
+    fecha_inicio = models.DateField()
+    fecha_fin = models.DateField()
+    mostrar_banner_inicio = models.BooleanField(default=True)
+    mostrar_en_franja = models.BooleanField(default=True)
+    orden = models.IntegerField(default=0)
+    activo = models.BooleanField(default=True)
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["orden", "-creado_en"]
+
+    def __str__(self):
+        return f"{self.titulo} ({self.fecha_inicio} -> {self.fecha_fin})"
