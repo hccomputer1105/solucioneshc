@@ -23,6 +23,45 @@ def _obtener_config_pagos():
     config, _ = ConfiguracionPagos.objects.get_or_create(pk=1)
     return config
 
+import json
+import urllib.request
+from datetime import timedelta
+
+
+def _consultar_tasa_bcv():
+    url = "https://ve.dolarapi.com/v1/dolares/oficial"
+    req = urllib.request.Request(url, headers={"User-Agent": "SolucionesHC/1.0"})
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    promedio = data.get("promedio")
+    if promedio is None:
+        return None
+    tasa = Decimal(str(promedio)).quantize(Decimal("0.01"))
+    return tasa if tasa > 0 else None
+
+
+def _actualizar_tasa_bcv(config, forzar=False):
+    ahora = timezone.now()
+    necesita_update = (
+        forzar
+        or not config.tasa_bs_usd
+        or config.tasa_bs_usd <= 0
+        or not config.actualizado_en
+        or (ahora - config.actualizado_en) > timedelta(hours=1)
+    )
+    if not necesita_update:
+        return False, config.tasa_bs_usd
+    try:
+        nueva = _consultar_tasa_bcv()
+        if nueva:
+            config.tasa_bs_usd = nueva
+            config.save(update_fields=["tasa_bs_usd", "actualizado_en"])
+            return True, nueva
+    except Exception:
+        pass
+    return False, config.tasa_bs_usd
+
+
 
 @login_required
 @user_passes_test(_es_admin)
@@ -89,6 +128,14 @@ def tienda_admin_view(request):
             messages.warning(request, f"Orden {orden.codigo} rechazada.")
             return redirect("/tienda-admin/?tab=ordenes")
 
+        elif accion == "sincronizar_bcv":
+            ok, tasa = _actualizar_tasa_bcv(config, forzar=True)
+            if ok:
+                messages.success(request, f"Tasa actualizada con el BCV: Bs. {tasa} por 1 USD.")
+            else:
+                messages.warning(request, "No se pudo consultar la API del BCV en este momento. Se mantiene la tasa actual.")
+            return redirect("/tienda-admin/?tab=pagos")
+
         elif accion == "guardar_config":
             config.binance_id = request.POST.get("binance_id", "").strip()
             config.binance_correo = request.POST.get("binance_correo", "").strip()
@@ -138,6 +185,7 @@ def descargas_landing_view(request):
 def descargas_detalle_view(request, slug):
     recurso = get_object_or_404(RecursoDigital, slug=slug, activo=True)
     config = _obtener_config_pagos()
+    _actualizar_tasa_bcv(config)
     monto_bs = None
     if config.tasa_bs_usd and recurso.precio_usd:
         monto_bs = (config.tasa_bs_usd * recurso.precio_usd).quantize(Decimal("0.01"))
