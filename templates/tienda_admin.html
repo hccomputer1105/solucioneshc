@@ -216,6 +216,22 @@
                       {{ o.nombre_cliente }}<br>
                       {% if o.whatsapp_cliente %}<span class="muted">WA: {{ o.whatsapp_cliente }}</span><br>{% endif %}
                       {% if o.email_cliente %}<span class="muted">{{ o.email_cliente }}</span>{% endif %}
+                      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                        {% if o.email_cliente %}
+                          <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="orden_id" value="{{ o.id }}">
+                            <button type="submit" name="accion" value="reenviar_correo" class="btn btn-primary" style="padding:5px 9px; font-size:11px;">Reenviar correo</button>
+                          </form>
+                        {% endif %}
+                        {% if o.whatsapp_cliente %}
+                          {% if o.estado == 'aprobado' and o.wa_aprobado_url %}
+                            <a href="{{ o.wa_aprobado_url }}" target="_blank" rel="noopener" class="btn btn-success" style="padding:5px 9px; font-size:11px;">WhatsApp: Aprobado</a>
+                          {% elif o.wa_revision_url %}
+                            <a href="{{ o.wa_revision_url }}" target="_blank" rel="noopener" class="btn" style="padding:5px 9px; font-size:11px; background:#334155;">WhatsApp: En proceso</a>
+                          {% endif %}
+                        {% endif %}
+                      </div>
                     </td>
                     <td>
                       <strong>{{ o.get_metodo_pago_display }}</strong><br>
@@ -247,6 +263,12 @@
                           <button type="submit" name="accion" value="aprobar_orden" class="btn btn-success" style="flex:1;">Aprobar</button>
                           <button type="submit" name="accion" value="rechazar_orden" class="btn btn-danger" style="flex:1;">Rechazar</button>
                         </div>
+                        {% if o.wa_revision_url %}
+                          <a href="{{ o.wa_revision_url }}" target="_blank" rel="noopener" class="btn" style="background:#334155;font-size:12px;">WhatsApp: En revisi?n</a>
+                        {% endif %}
+                        {% if o.wa_aprobado_url and o.estado == 'aprobado' %}
+                          <a href="{{ o.wa_aprobado_url }}" target="_blank" rel="noopener" class="btn btn-success" style="font-size:12px;">WhatsApp: Aprobado + Link</a>
+                        {% endif %}
                       </form>
                     </td>
                   </tr>

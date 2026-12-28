@@ -19,6 +19,90 @@ def _archivo_a_base64(archivo):
     return f"data:{mime};base64,{data}"
 
 
+import re
+from urllib.parse import quote
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+
+
+def _normalizar_wa(telefono):
+    digitos = re.sub(r"\D", "", telefono or "")
+    if not digitos:
+        return ""
+    # Venezuela: 04141234567 -> 584141234567
+    if len(digitos) == 11 and digitos.startswith("0"):
+        digitos = "58" + digitos[1:]
+    elif len(digitos) == 10 and digitos.startswith("4"):
+        digitos = "58" + digitos
+    return digitos
+
+
+def _construir_wa_urls(orden, request):
+    url_orden = request.build_absolute_uri(f"/descargas/orden/{orden.token}/")
+    tel = _normalizar_wa(orden.whatsapp_cliente)
+    if not tel:
+        return "", ""
+    msg_rev = (
+        f"Hola {orden.nombre_cliente}, tu solicitud en Soluciones HC esta siendo procesada.\n"
+        f"Codigo: {orden.codigo}\n"
+        f"Recurso: {orden.recurso.titulo}\n"
+        f"Metodo: {orden.get_metodo_pago_display()}\n"
+        f"Referencia: {orden.referencia_pago}\n"
+        f"Puedes seguir el estado aqui: {url_orden}"
+    )
+    msg_ok = (
+        f"Hola {orden.nombre_cliente}, tu pago ha sido APROBADO!\n"
+        f"Codigo: {orden.codigo}\n"
+        f"Recurso: {orden.recurso.titulo}\n"
+        f"Abre tu pantalla de descarga aqui: {url_orden}\n"
+        f"Enlace directo MEGA: {orden.recurso.url_descarga_mega}"
+    )
+    if orden.nota_admin:
+        msg_ok += f"\nNota: {orden.nota_admin}"
+    return (
+        f"https://wa.me/{tel}?text={quote(msg_rev)}",
+        f"https://wa.me/{tel}?text={quote(msg_ok)}",
+    )
+
+
+def _enviar_correo_aprobacion(orden, request):
+    if not orden.email_cliente:
+        return False, "El cliente no registro correo."
+    if not getattr(settings, "EMAIL_HOST_USER", "") or not getattr(settings, "EMAIL_HOST_PASSWORD", ""):
+        return False, "SMTP no configurado en Render (EMAIL_HOST_USER / EMAIL_HOST_PASSWORD)."
+    url_orden = request.build_absolute_uri(f"/descargas/orden/{orden.token}/")
+    asunto = f"Descarga lista: {orden.recurso.titulo} ({orden.codigo})"
+    texto = (
+        f"Hola {orden.nombre_cliente},\n\n"
+        f"Tu pago ha sido validado.\n"
+        f"Codigo: {orden.codigo}\n"
+        f"Recurso: {orden.recurso.titulo}\n\n"
+        f"Descarga desde MEGA: {orden.recurso.url_descarga_mega}\n"
+        f"Pantalla de tu orden: {url_orden}\n"
+    )
+    nota_html = f"<p style='color:#94a3b8;font-size:13px;'>Nota: {orden.nota_admin}</p>" if orden.nota_admin else ""
+    html = f"""
+    <div style="background:#060b16;padding:24px;font-family:Arial,sans-serif;color:#f1f5f9;">
+      <div style="max-width:520px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:24px;text-align:center;">
+        <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:#14532d;color:#86efac;font-size:12px;font-weight:bold;">PAGO VALIDADO</span>
+        <h2 style="margin:12px 0 6px;color:#ffffff;">Tu descarga esta lista!</h2>
+        <div style="font-size:19px;font-weight:bold;color:#38bdf8;letter-spacing:1px;margin:8px 0;">{orden.codigo}</div>
+        <p style="color:#cbd5e1;font-size:14px;">Recurso: <strong>{orden.recurso.titulo}</strong></p>
+        <a href="{orden.recurso.url_descarga_mega}" style="display:inline-block;margin:14px 6px;padding:12px 20px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:bold;">Descargar desde MEGA</a>
+        <a href="{url_orden}" style="display:inline-block;margin:14px 6px;padding:12px 18px;border-radius:8px;background:#0284c7;color:#ffffff;text-decoration:none;font-weight:bold;">Ver pantalla de orden</a>
+        {nota_html}
+      </div>
+    </div>
+    """
+    try:
+        correo = EmailMultiAlternatives(asunto, texto, settings.DEFAULT_FROM_EMAIL, [orden.email_cliente])
+        correo.attach_alternative(html, "text/html")
+        correo.send(fail_silently=False)
+        return True, "Correo enviado."
+    except Exception as e:
+        return False, f"Error enviando correo: {e}"
+
+
 def _obtener_config_pagos():
     config, _ = ConfiguracionPagos.objects.get_or_create(pk=1)
     return config
@@ -117,7 +201,11 @@ def tienda_admin_view(request):
             orden.aprobado_en = timezone.now()
             orden.nota_admin = request.POST.get("nota_admin", "").strip()
             orden.save(update_fields=["estado", "aprobado_en", "nota_admin"])
-            messages.success(request, f"Orden {orden.codigo} aprobada. Enlace MEGA liberado.")
+            enviado, info_correo = _enviar_correo_aprobacion(orden, request)
+            if enviado:
+                messages.success(request, f"Orden {orden.codigo} aprobada. Enlace MEGA liberado y correo enviado.")
+            else:
+                messages.success(request, f"Orden {orden.codigo} aprobada. Enlace MEGA liberado. ({info_correo})")
             return redirect("/tienda-admin/?tab=ordenes")
 
         elif accion == "rechazar_orden":
@@ -135,6 +223,15 @@ def tienda_admin_view(request):
             else:
                 messages.warning(request, "No se pudo consultar la API del BCV en este momento. Se mantiene la tasa actual.")
             return redirect("/tienda-admin/?tab=pagos")
+
+        elif accion == "reenviar_correo":
+            orden = get_object_or_404(OrdenDescarga, pk=request.POST.get("orden_id"))
+            enviado, info_correo = _enviar_correo_aprobacion(orden, request)
+            if enviado:
+                messages.success(request, f"Correo reenviado a {orden.email_cliente} ({orden.codigo}).")
+            else:
+                messages.warning(request, f"No se pudo reenviar el correo: {info_correo}")
+            return redirect("/tienda-admin/?tab=ordenes")
 
         elif accion == "guardar_config":
             config.binance_id = request.POST.get("binance_id", "").strip()
@@ -160,8 +257,10 @@ def tienda_admin_view(request):
             return redirect("/tienda-admin/?tab=pagos")
 
     recursos = RecursoDigital.objects.all()
-    ordenes = OrdenDescarga.objects.select_related("recurso").all()
-    pendientes_count = ordenes.filter(estado="pendiente").count()
+    ordenes = list(OrdenDescarga.objects.select_related("recurso").all())
+    for o in ordenes:
+        o.wa_revision_url, o.wa_aprobado_url = _construir_wa_urls(o, request)
+    pendientes_count = sum(1 for o in ordenes if o.estado == "pendiente")
 
     return render(request, "tienda_admin.html", {
         "tab": tab,
