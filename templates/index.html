@@ -23,7 +23,9 @@
         --radius: 16px;
       }
 
-      * {
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
@@ -60,7 +62,8 @@
       section h3,
       .section-header h2,
       .pillar-card h3,
-      .project-card h3 {
+      .project-card h3,
+      .carousel-card h3 {
         color: #ffffff !important;
         font-weight: 800 !important;
         letter-spacing: -0.02em;
@@ -71,7 +74,8 @@
       section p,
       .section-header p,
       .pillar-card p,
-      .project-card p {
+      .project-card p,
+      .carousel-card p {
         color: #e2e8f0 !important;
         font-size: 15.5px !important;
       }
@@ -121,6 +125,195 @@
 
       .shc-nav-links a:hover {
         color: #38bdf8 !important;
+      }
+
+      /* FRANJA SUPERIOR DE PUBLICIDAD WEB (DEBAJO DEL HEADER) */
+      .shc-pub-strip {
+        display: none;
+        background: #081122 !important;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+        padding: 14px 5%;
+      }
+
+      .shc-pub-strip.visible {
+        display: block;
+      }
+
+      .shc-pub-strip-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(14, 165, 233, 0.5) transparent;
+      }
+
+      .shc-pub-tile {
+        flex: 0 0 220px;
+        background: #111c33 !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        text-decoration: none !important;
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease;
+        cursor: pointer;
+      }
+
+      .shc-pub-tile:hover {
+        transform: translateY(-2px);
+        border-color: #38bdf8 !important;
+      }
+
+      .shc-pub-tile-media {
+        width: 100%;
+        height: 112px;
+        background: #060d1a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .shc-pub-tile-media img,
+      .shc-pub-tile-media video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .shc-pub-play-badge {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(6, 13, 26, 0.35);
+        color: #ffffff;
+        font-size: 28px;
+      }
+
+      .shc-pub-tile-body {
+        padding: 9px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .shc-pub-tile-title {
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        color: #f8fafc !important;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .shc-pub-tile-cta {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        color: #38bdf8 !important;
+      }
+
+      /* MODAL / BANNER AL INICIAR LA PÁGINA */
+      .shc-pub-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: rgba(2, 6, 23, 0.86);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .shc-pub-modal.open {
+        display: flex;
+      }
+
+      .shc-pub-modal-box {
+        width: 100%;
+        max-width: 720px;
+        background: #0f172a !important;
+        border: 1px solid rgba(56, 189, 248, 0.38) !important;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+        position: relative;
+      }
+
+      .shc-pub-modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 5;
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(6, 13, 26, 0.82);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .shc-pub-modal-close:hover {
+        background: #ef4444;
+        border-color: #ef4444;
+      }
+
+      .shc-pub-modal-media {
+        width: 100%;
+        background: #060d1a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .shc-pub-modal-media img {
+        width: 100%;
+        max-height: 62vh;
+        object-fit: contain;
+        display: block;
+      }
+
+      .shc-pub-modal-media video,
+      .shc-pub-modal-media iframe {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: 62vh;
+        border: none;
+        display: block;
+      }
+
+      .shc-pub-modal-footer {
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: #0f172a;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .shc-pub-modal-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
 
       /* BOTONES GENERALES */
@@ -204,7 +397,7 @@
         margin-top: 24px;
       }
 
-      /* TARJETAS (DIAGNÓSTICO, 5 PILARES, PROYECTOS) */
+      /* TARJETAS */
       .diagnostic-box,
       .pillar-card,
       .project-card {
@@ -347,6 +540,178 @@
         font-weight: 600;
       }
 
+      /* CARRUSEL INFINITO DE CLIENTES (DESDE RENDER /api/clientes/) */
+      .clientes-carousel-wrap {
+        max-width: 1220px;
+        margin: 0 auto;
+        overflow: hidden;
+        position: relative;
+        width: 100%;
+        padding: 12px 0;
+        mask-image: linear-gradient(
+          to right,
+          transparent,
+          black 8%,
+          black 92%,
+          transparent
+        );
+        -webkit-mask-image: linear-gradient(
+          to right,
+          transparent,
+          black 8%,
+          black 92%,
+          transparent
+        );
+      }
+
+      .clientes-carousel-track {
+        display: flex;
+        gap: 20px;
+        width: max-content;
+        animation: scrollClientesWP 24s linear infinite;
+      }
+
+      .clientes-carousel-wrap:hover .clientes-carousel-track {
+        animation-play-state: paused;
+      }
+
+      @keyframes scrollClientesWP {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      .cliente-slide {
+        min-width: 210px;
+        background: #111c33 !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 14px;
+        padding: 18px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      }
+
+      .cliente-logo-box {
+        width: 100%;
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 10px;
+        padding: 8px;
+      }
+
+      .cliente-logo-box img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 6px;
+      }
+
+      .cliente-nombre {
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        color: #f8fafc !important;
+      }
+
+      /* CARRUSEL DESTACADOS */
+      .carousel-shell {
+        max-width: 1220px;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius);
+      }
+
+      .carousel-track {
+        display: flex;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .carousel-slide {
+        min-width: 100%;
+        padding: 2px;
+      }
+
+      .carousel-card {
+        background: #111c33 !important;
+        border: 1px solid rgba(14, 165, 233, 0.32) !important;
+        border-radius: var(--radius) !important;
+        padding: 28px !important;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 24px;
+        align-items: center;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4) !important;
+      }
+
+      .carousel-card img {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #081122;
+      }
+
+      .carousel-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      .carousel-arrow {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        background: #111c33 !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .carousel-arrow:hover {
+        border-color: #0ea5e9 !important;
+        color: #38bdf8 !important;
+      }
+
+      .carousel-dots {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .carousel-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        border: none;
+        background: rgba(255, 255, 255, 0.28) !important;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .carousel-dot.active {
+        width: 24px;
+        background: #0ea5e9 !important;
+      }
+
       /* FAQ */
       .faq-list {
         max-width: 820px;
@@ -401,6 +766,11 @@
           grid-template-columns: 1fr;
           padding: 36px 5%;
         }
+
+        .carousel-card {
+          grid-template-columns: 1fr;
+          padding: 20px !important;
+        }
       }
 
       @media (max-width: 768px) {
@@ -427,6 +797,10 @@
         .pillar-card .btn {
           width: 100% !important;
         }
+
+        .shc-pub-tile {
+          flex: 0 0 185px;
+        }
       }
     </style>
   </head>
@@ -439,11 +813,12 @@
         <nav class="shc-nav-links">
           <a href="#servicios">Servicios</a>
           <a href="#proyectos">Proyectos</a>
+          <a href="#clientes">Clientes</a>
           <a href="#aliados">Aliados B2B</a>
+          <a href="#carrusel">Carrusel</a>
           <a href="#faq">Preguntas Frecuentes</a>
         </nav>
 
-        <!-- BOTONES BLINDADOS CONTRA ESTILOS DE WORDPRESS -->
         <div
           style="
             display: flex;
@@ -517,6 +892,55 @@
           </a>
         </div>
       </header>
+
+      <!-- FRANJA SUPERIOR DE PUBLICIDAD WEB (DESDE RENDER /api/publicidad-web/) -->
+      <div id="shc-pub-strip" class="shc-pub-strip" aria-label="Anuncios activos">
+        <div id="shc-pub-strip-inner" class="shc-pub-strip-inner"></div>
+      </div>
+
+      <!-- MODAL / BANNER AL INICIAR LA PÁGINA -->
+      <div
+        id="shc-pub-modal"
+        class="shc-pub-modal"
+        role="dialog"
+        aria-modal="true"
+        onclick="if (event.target.id === 'shc-pub-modal') cerrarBannerWeb();"
+      >
+        <div class="shc-pub-modal-box">
+          <button
+            type="button"
+            class="shc-pub-modal-close"
+            aria-label="Cerrar anuncio"
+            onclick="cerrarBannerWeb()"
+          >
+            &times;
+          </button>
+          <div id="shc-pub-modal-media" class="shc-pub-modal-media"></div>
+          <div class="shc-pub-modal-footer">
+            <div style="flex: 1; min-width: 180px">
+              <div
+                id="shc-pub-modal-title"
+                style="font-size: 16px; font-weight: 800; color: #ffffff"
+              ></div>
+              <div
+                id="shc-pub-modal-dates"
+                style="font-size: 11.5px; color: #94a3b8"
+              ></div>
+            </div>
+            <div class="shc-pub-modal-nav" id="shc-pub-modal-nav"></div>
+            <a
+              id="shc-pub-modal-cta"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-cyan"
+              style="padding: 9px 16px !important; font-size: 13px !important"
+            >
+              Ver más
+            </a>
+          </div>
+        </div>
+      </div>
 
       <!-- HERO + DIAGNÓSTICO EXPRESS -->
       <section class="hero">
@@ -698,6 +1122,20 @@
         <div id="projects-grid" class="projects-grid"></div>
       </section>
 
+      <!-- CARRUSEL DE CLIENTES (CARGADO EN VIVO DESDE RENDER /api/clientes/) -->
+      <section id="clientes" class="shc-section">
+        <div class="section-header">
+          <span class="pill-tag">RESPALDO Y CONFIANZA</span>
+          <h2>Nuestros Clientes</h2>
+          <p>
+            Empresas y aliados que confían en nuestras soluciones tecnológicas.
+          </p>
+        </div>
+        <div class="clientes-carousel-wrap">
+          <div class="clientes-carousel-track" id="clientes-carousel-track"></div>
+        </div>
+      </section>
+
       <!-- PLATAFORMAS Y SISTEMAS PROPIOS (INFORMATIVO DESDE RENDER) -->
       <section id="plataformas" class="shc-section">
         <div class="section-header">
@@ -726,6 +1164,46 @@
           style="max-width: 1220px; margin: 0 auto 24px"
         ></div>
         <div id="publicidad-grid" class="projects-grid"></div>
+      </section>
+
+      <!-- CARRUSEL DESTACADOS -->
+      <section id="carrusel" class="shc-section">
+        <div class="section-header">
+          <span class="pill-tag">DESTACADOS EN CARRUSEL</span>
+          <h2>Soluciones y Aliados en Movimiento</h2>
+          <p>
+            Explora nuestras soluciones destacadas, aliados y novedades activas.
+          </p>
+        </div>
+
+        <div
+          class="carousel-shell"
+          id="shc-carousel"
+          onmouseenter="pauseCarousel(true)"
+          onmouseleave="pauseCarousel(false)"
+        >
+          <div class="carousel-track" id="carousel-track"></div>
+        </div>
+
+        <div class="carousel-controls">
+          <button
+            type="button"
+            class="carousel-arrow"
+            aria-label="Slide anterior"
+            onclick="moveCarousel(-1)"
+          >
+            ‹
+          </button>
+          <div class="carousel-dots" id="carousel-dots"></div>
+          <button
+            type="button"
+            class="carousel-arrow"
+            aria-label="Siguiente slide"
+            onclick="moveCarousel(1)"
+          >
+            ›
+          </button>
+        </div>
       </section>
 
       <!-- PREGUNTAS FRECUENTES -->
@@ -821,6 +1299,165 @@
         "https://script.google.com/macros/s/AKfycbwaGAD8RpVzhPu-DCEz0Dqo2X1pE5AlXnmJ8SW1kx_9AWLYqCQhBceWUsYfpnaDd1tS/exec";
       const GOOGLE_BOOKING_URL =
         "https://calendar.app.google/FpgnirPCezsmduFa7";
+
+      // PUBLICIDAD WEB (BANNER INICIAL + FRANJA SUPERIOR DEBAJO DEL MENÚ)
+      let pubBannerItems = [];
+      let pubBannerIdx = 0;
+
+      function getYouTubeId(url) {
+        if (!url) return "";
+        const m = url.match(
+          /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/
+        );
+        return m ? m[1] : "";
+      }
+
+      function renderBannerModalSlide(index) {
+        const item = pubBannerItems[index];
+        if (!item) return;
+
+        const mediaBox = document.getElementById("shc-pub-modal-media");
+        const titleEl = document.getElementById("shc-pub-modal-title");
+        const datesEl = document.getElementById("shc-pub-modal-dates");
+        const ctaEl = document.getElementById("shc-pub-modal-cta");
+        const navEl = document.getElementById("shc-pub-modal-nav");
+
+        if (item.tipo_media === "video" && item.video_url) {
+          const ytId = getYouTubeId(item.video_url);
+          if (ytId) {
+            mediaBox.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=0&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+          } else {
+            mediaBox.innerHTML = `<video src="${item.video_url}" controls playsinline></video>`;
+          }
+        } else if (item.imagen) {
+          mediaBox.innerHTML = `<img src="${item.imagen}" alt="${item.titulo || "Anuncio"}">`;
+        } else {
+          mediaBox.innerHTML = "";
+        }
+
+        titleEl.textContent = item.titulo || "";
+        datesEl.textContent =
+          item.fecha_inicio && item.fecha_fin
+            ? `Vigente: ${item.fecha_inicio} al ${item.fecha_fin}`
+            : "";
+
+        if (item.url_destino) {
+          ctaEl.style.display = "inline-flex";
+          ctaEl.href = item.url_destino;
+          ctaEl.textContent = item.texto_boton || "Ver más";
+        } else {
+          ctaEl.style.display = "none";
+        }
+
+        if (pubBannerItems.length > 1) {
+          navEl.innerHTML = `
+            <button type="button" class="carousel-arrow" style="width:32px;height:32px;font-size:15px;" onclick="cambiarBannerWeb(-1)">‹</button>
+            <span style="font-size:12px;color:#cbd5e1;font-weight:700;">${index + 1}/${pubBannerItems.length}</span>
+            <button type="button" class="carousel-arrow" style="width:32px;height:32px;font-size:15px;" onclick="cambiarBannerWeb(1)">›</button>
+          `;
+        } else {
+          navEl.innerHTML = "";
+        }
+      }
+
+      function abrirBannerWeb(itemList, index = 0) {
+        pubBannerItems = itemList;
+        pubBannerIdx = index;
+        renderBannerModalSlide(pubBannerIdx);
+        document.getElementById("shc-pub-modal").classList.add("open");
+      }
+
+      function cambiarBannerWeb(step) {
+        if (!pubBannerItems.length) return;
+        pubBannerIdx =
+          (pubBannerIdx + step + pubBannerItems.length) % pubBannerItems.length;
+        renderBannerModalSlide(pubBannerIdx);
+      }
+
+      function cerrarBannerWeb() {
+        const modal = document.getElementById("shc-pub-modal");
+        const mediaBox = document.getElementById("shc-pub-modal-media");
+        modal.classList.remove("open");
+        mediaBox.innerHTML = "";
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") cerrarBannerWeb();
+      });
+
+      async function loadPublicidadWeb() {
+        try {
+          const res = await fetch(
+            `${RENDER_BASE_URL}/api/publicidad-web/?t=${Date.now()}`,
+            { cache: "no-store" }
+          );
+          if (!res.ok) return;
+          const json = await res.json();
+          const items = Array.isArray(json.publicidades)
+            ? json.publicidades
+            : [];
+          if (!items.length) return;
+
+          // 1. Franja superior debajo del menú
+          const franjaItems = items.filter((p) => p.mostrar_en_franja);
+          const strip = document.getElementById("shc-pub-strip");
+          const stripInner = document.getElementById("shc-pub-strip-inner");
+
+          if (franjaItems.length && strip && stripInner) {
+            stripInner.innerHTML = franjaItems
+              .map((p, idx) => {
+                let mediaHtml = "";
+                if (p.tipo_media === "video" && p.video_url) {
+                  const ytId = getYouTubeId(p.video_url);
+                  if (ytId) {
+                    mediaHtml = `
+                      <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${p.titulo}">
+                      <span class="shc-pub-play-badge">&#9654;</span>
+                    `;
+                  } else {
+                    mediaHtml = `
+                      <video src="${p.video_url}" muted playsinline preload="metadata"></video>
+                      <span class="shc-pub-play-badge">&#9654;</span>
+                    `;
+                  }
+                } else if (p.imagen) {
+                  mediaHtml = `<img src="${p.imagen}" alt="${p.titulo}">`;
+                } else {
+                  mediaHtml = `<span style="color:#38bdf8;font-size:12px;font-weight:700;padding:8px;text-align:center;">${p.titulo}</span>`;
+                }
+
+                return `
+                  <div class="shc-pub-tile" onclick="abrirPublicidadDesdeFranja(${idx})">
+                    <div class="shc-pub-tile-media">${mediaHtml}</div>
+                    <div class="shc-pub-tile-body">
+                      <span class="shc-pub-tile-title">${p.titulo}</span>
+                      <span class="shc-pub-tile-cta">${p.texto_boton || "Ver más"} →</span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            window._shcFranjaItems = franjaItems;
+            strip.classList.add("visible");
+          }
+
+          // 2. Banner modal al iniciar la página (1 vez por sesión; al refrescar quedan en la franja)
+          const bannerItems = items.filter((p) => p.mostrar_banner_inicio);
+          const yaVisto = sessionStorage.getItem("shc_pub_banner_visto") === "1";
+          if (bannerItems.length && !yaVisto) {
+            sessionStorage.setItem("shc_pub_banner_visto", "1");
+            abrirBannerWeb(bannerItems, 0);
+          }
+        } catch (e) {
+          console.error("Error cargando publicidad web:", e);
+        }
+      }
+
+      function abrirPublicidadDesdeFranja(idx) {
+        const list = window._shcFranjaItems || [];
+        if (list.length) abrirBannerWeb(list, idx);
+      }
 
       // DIAGNÓSTICO EXPRESS INTERACTIVO
       const quizSteps = [
@@ -957,10 +1594,190 @@
         window.open(GOOGLE_BOOKING_URL, "_blank", "noopener");
       }
 
+      // CARRUSEL INTERACTIVO (CON DATOS DE RENDER Y RESPALDO)
+      const fallbackSlides = [
+        {
+          etiqueta: "CIBERSEGURIDAD Y AUDITORÍA",
+          titulo: "Evaluación de Riesgos y Blindaje de Accesos",
+          texto:
+            "Identificamos brechas críticas, implementamos 2FA y establecemos políticas preventivas contra phishing y ransomware.",
+          boton: "Solicitar evaluación",
+          enlace:
+            "https://wa.me/584143691615?text=Hola,%20deseo%20informaci%C3%B3n%20sobre%20ciberseguridad",
+          imagen: "",
+        },
+        {
+          etiqueta: "INFRAESTRUCTURA Y CONTINUIDAD",
+          titulo: "Respaldos Automatizados y Recuperación Rápida",
+          texto:
+            "Garantizamos copias de seguridad confiables y continuidad operativa ante fallas de red, hardware o incidentes críticos.",
+          boton: "Evaluar continuidad",
+          enlace:
+            "https://wa.me/584143691615?text=Hola,%20quiero%20evaluar%20mi%20continuidad%20operativa",
+          imagen: "",
+        },
+        {
+          etiqueta: "IDENTIDAD DIGITAL EJECUTIVA",
+          titulo: "Tarjeta Digital con QR Dinámico para Equipos",
+          texto:
+            "Comparte tus datos de contacto, agenda y canales directos en un clic con actualización en tiempo real.",
+          boton: "Ver Tarjeta Digital",
+          enlace: "/tarjeta/",
+          imagen: "",
+        },
+      ];
+
+      let carouselSlides = [...fallbackSlides];
+      let currentSlide = 0;
+      let carouselPaused = false;
+
+      function renderCarousel() {
+        const track = document.getElementById("carousel-track");
+        const dots = document.getElementById("carousel-dots");
+        if (!track || !dots) return;
+
+        track.innerHTML = carouselSlides
+          .map(
+            (s) => `
+            <div class="carousel-slide">
+              <div class="carousel-card">
+                ${
+                  s.imagen
+                    ? `<img src="${s.imagen}" alt="${s.titulo}">`
+                    : `<div style="height:190px; border-radius:12px; background:linear-gradient(135deg, rgba(14,165,233,0.18), rgba(16,185,129,0.16)); border:1px solid rgba(56,189,248,0.25); display:flex; align-items:center; justify-content:center; padding:18px; text-align:center;">
+                        <span style="color:#38BDF8; font-weight:800; font-size:13px; letter-spacing:0.04em;">${s.etiqueta}</span>
+                      </div>`
+                }
+                <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+                  <span style="font-size:12px; color:#38BDF8; font-weight:800;">${s.etiqueta}</span>
+                  <h3 style="font-size:22px;">${s.titulo}</h3>
+                  <p style="font-size:14.5px !important;">${s.texto}</p>
+                  <div style="margin-top:6px;">
+                    <a href="${s.enlace}" target="${s.enlace.startsWith("http") ? "_blank" : "_self"}" rel="${s.enlace.startsWith("http") ? "noopener" : ""}" class="btn btn-cyan">${s.boton}</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        dots.innerHTML = carouselSlides
+          .map(
+            (_, idx) => `
+            <button type="button" class="carousel-dot ${idx === currentSlide ? "active" : ""}" aria-label="Ir al slide ${idx + 1}" onclick="goToSlide(${idx})"></button>
+          `
+          )
+          .join("");
+
+        updateCarouselPosition();
+      }
+
+      function updateCarouselPosition() {
+        const track = document.getElementById("carousel-track");
+        const dots = document.querySelectorAll("#carousel-dots .carousel-dot");
+        if (track) {
+          track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        }
+        dots.forEach((d, idx) => {
+          d.classList.toggle("active", idx === currentSlide);
+        });
+      }
+
+      function moveCarousel(step) {
+        if (!carouselSlides.length) return;
+        currentSlide =
+          (currentSlide + step + carouselSlides.length) % carouselSlides.length;
+        updateCarouselPosition();
+      }
+
+      function goToSlide(index) {
+        currentSlide = index;
+        updateCarouselPosition();
+      }
+
+      function pauseCarousel(paused) {
+        carouselPaused = paused;
+      }
+
+      setInterval(() => {
+        if (!carouselPaused && carouselSlides.length > 1) {
+          moveCarousel(1);
+        }
+      }, 5500);
+
+      // CARGAR CLIENTES EN CARRUSEL INFINITO DESDE RENDER + ACTUALIZAR CARRUSEL PRINCIPAL
+      async function loadClientes() {
+        const sec = document.getElementById("clientes");
+        const track = document.getElementById("clientes-carousel-track");
+        if (!sec || !track) return;
+
+        try {
+          const res = await fetch(
+            `${RENDER_BASE_URL}/api/clientes/?t=${Date.now()}`,
+            { cache: "no-store" }
+          );
+          if (!res.ok) throw new Error("Respuesta no OK");
+          const clientes = await res.json();
+
+          if (!Array.isArray(clientes) || !clientes.length) {
+            sec.style.display = "none";
+            return;
+          }
+
+          sec.style.display = "block";
+          const renderItem = (c, ariaHidden = false) => `
+            <div class="cliente-slide"${ariaHidden ? ' aria-hidden="true"' : ""}>
+              <div class="cliente-logo-box">
+                ${
+                  c.logo
+                    ? `<img src="${c.logo}" alt="${c.nombre}">`
+                    : `<span style="font-size:12px; color:#94a3b8; font-weight:600;">${c.nombre}</span>`
+                }
+              </div>
+              <span class="cliente-nombre">${c.nombre}</span>
+            </div>
+          `;
+
+          // Duplicamos los elementos para que el desplazamiento infinito sea continuo
+          const baseItems =
+            clientes.length < 4
+              ? [...clientes, ...clientes, ...clientes]
+              : clientes;
+          track.innerHTML =
+            baseItems.map((c) => renderItem(c, false)).join("") +
+            baseItems.map((c) => renderItem(c, true)).join("");
+
+          // Si no hay publicidad cargada, también actualiza "Soluciones y Aliados en Movimiento"
+          if (
+            carouselSlides === fallbackSlides ||
+            carouselSlides[0]?.titulo === fallbackSlides[0].titulo
+          ) {
+            carouselSlides = clientes.map((c) => ({
+              etiqueta: "CLIENTE DESTACADO",
+              titulo: c.nombre,
+              texto:
+                "Empresa que confía en nuestras soluciones tecnológicas, ciberseguridad e infraestructura.",
+              boton: "Solicitar asesoría",
+              enlace: "https://wa.me/584143691615",
+              imagen: c.logo || "",
+            }));
+            currentSlide = 0;
+            renderCarousel();
+          }
+        } catch (e) {
+          console.error("Error cargando clientes:", e);
+          sec.style.display = "none";
+        }
+      }
+
       // CARGAR PROYECTOS DESDE RENDER
       async function loadProyectos() {
         try {
-          const res = await fetch(`${RENDER_BASE_URL}/api/proyectos/`);
+          const res = await fetch(
+            `${RENDER_BASE_URL}/api/proyectos/?t=${Date.now()}`,
+            { cache: "no-store" }
+          );
           const proyectos = await res.json();
           const grid = document.getElementById("projects-grid");
           if (!grid) return;
@@ -1001,12 +1818,33 @@
         }
       }
 
-      // CARGAR PUBLICIDAD B2B DESDE RENDER
+      // CARGAR PUBLICIDAD B2B DESDE RENDER + SINCRONIZAR CARRUSEL
       async function loadPublicidad() {
         try {
-          const res = await fetch(`${RENDER_BASE_URL}/api/publicidad/`);
+          const res = await fetch(
+            `${RENDER_BASE_URL}/api/publicidad/?t=${Date.now()}`,
+            { cache: "no-store" }
+          );
           const ads = await res.json();
           const sec = document.getElementById("aliados");
+
+          if (Array.isArray(ads) && ads.length) {
+            const dynamicSlides = ads.map((a) => ({
+              etiqueta:
+                a.ubicacion === "destacado"
+                  ? "ESPACIO PATROCINADO"
+                  : "ALIADO VERIFICADO",
+              titulo: a.titulo || "Solución Destacada",
+              texto: a.texto || "",
+              boton: a.texto_boton || "Ver más",
+              enlace: a.enlace_destino || "#aliados",
+              imagen: a.imagen_url || "",
+            }));
+            carouselSlides = dynamicSlides;
+            currentSlide = 0;
+            renderCarousel();
+          }
+
           if (!ads.length) {
             if (sec) sec.style.display = "none";
             return;
@@ -1060,7 +1898,10 @@
       // CARGAR APPS DE RENDER DE FORMA INFORMATIVA (SIN ENLACES NI CREDENCIALES)
       async function loadAppsInformativas() {
         try {
-          const res = await fetch(`${RENDER_BASE_URL}/api/apps/`);
+          const res = await fetch(
+            `${RENDER_BASE_URL}/api/apps/?t=${Date.now()}`,
+            { cache: "no-store" }
+          );
           const apps = await res.json();
           const sec = document.getElementById("plataformas");
           const grid = document.getElementById("apps-grid");
@@ -1090,7 +1931,10 @@
         }
       }
 
+      renderCarousel();
+      loadPublicidadWeb();
       loadProyectos();
+      loadClientes();
       loadPublicidad();
       loadAppsInformativas();
     </script>
