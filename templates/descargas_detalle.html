@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ recurso.titulo }} · Descargas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #060b16; color: #f1f5f9; }
+    a { color: #38bdf8; text-decoration: none; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 56px; }
+    .back { display: inline-block; margin-bottom: 16px; font-size: 13px; color: #94a3b8; }
+    .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 22px; align-items: start; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #0f172a; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 20px; }
+    .cover { width: 100%; border-radius: 10px; margin-bottom: 14px; max-height: 300px; object-fit: cover; }
+    h1 { margin: 6px 0 10px; font-size: 24px; line-height: 1.25; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.16); color: #7dd3fc; }
+    .price-box { margin: 14px 0; padding: 12px 14px; border-radius: 10px; background: #0b1220; border: 1px solid rgba(56,189,248,0.28); }
+    .price-main { font-size: 22px; font-weight: 800; color: #38bdf8; }
+    .muted { color: #94a3b8; font-size: 13px; line-height: 1.5; }
+    .pay-box { background: #0b1220; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+    .pay-box strong { color: #f8fafc; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-top: 10px; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #0b1220; color: #f8fafc; font-size: 13px; }
+    .btn { width: 100%; margin-top: 16px; padding: 11px 16px; border: none; border-radius: 9px; background: #0284c7; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: #0369a1; }
+    .err { padding: 10px 12px; border-radius: 8px; background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; font-size: 13px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/descargas/">← Ver todos los recursos</a>
+
+    <div class="grid">
+      <div class="card">
+        {% if recurso.imagen_base64 %}
+          <img class="cover" src="{{ recurso.imagen_base64 }}" alt="{{ recurso.titulo }}">
+        {% endif %}
+        <span class="pill">{{ recurso.get_categoria_display }}</span>
+        <h1>{{ recurso.titulo }}</h1>
+        <div class="price-box">
+          <div class="price-main">
+            {% if recurso.tipo_cobro == 'donacion' %}
+              Donación voluntaria {% if recurso.precio_usd > 0 %}(sugerido ${{ recurso.precio_usd }} USD){% endif %}
+            {% else %}
+              ${{ recurso.precio_usd }} USD
+            {% endif %}
+          </div>
+          {% if monto_bs %}
+            <div class="muted">Referencial Pago Móvil: <strong>Bs. {{ monto_bs }}</strong></div>
+          {% endif %}
+        </div>
+        <div class="muted" style="white-space:pre-line;">{{ recurso.descripcion }}</div>
+
+        <h3 style="margin:18px 0 8px; font-size:15px;">Datos para realizar tu pago</h3>
+
+        <div class="pay-box">
+          <strong>Binance Pay</strong><br>
+          {% if config.binance_id %}Pay ID: <code>{{ config.binance_id }}</code><br>{% endif %}
+          {% if config.binance_correo %}Correo: {{ config.binance_correo }}<br>{% endif %}
+          {% if config.binance_qr_base64 %}
+            <img src="{{ config.binance_qr_base64 }}" alt="QR Binance" style="width:140px; border-radius:8px; margin-top:8px;">
+          {% endif %}
+          {% if not config.binance_id and not config.binance_correo %}Configurar desde el panel Admin.{% endif %}
+        </div>
+
+        <div class="pay-box">
+          <strong>PayPal</strong><br>
+          {% if config.paypal_url %}<a href="{{ config.paypal_url }}" target="_blank">{{ config.paypal_url }}</a><br>{% endif %}
+          {% if config.paypal_correo %}Correo: {{ config.paypal_correo }}{% endif %}
+          {% if not config.paypal_url and not config.paypal_correo %}Configurar desde el panel Admin.{% endif %}
+        </div>
+
+        <div class="pay-box">
+          <strong>Pago Móvil (Venezuela)</strong><br>
+          {% if config.pago_movil_banco %}Banco: {{ config.pago_movil_banco }}<br>{% endif %}
+          {% if config.pago_movil_cedula %}Cédula/RIF: {{ config.pago_movil_cedula }}<br>{% endif %}
+          {% if config.pago_movil_telefono %}Teléfono: {{ config.pago_movil_telefono }}{% endif %}
+          {% if not config.pago_movil_banco and not config.pago_movil_telefono %}Configurar desde el panel Admin.{% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px; font-size:19px;">Reportar Pago y Desbloquear Descarga</h2>
+        <p class="muted" style="margin:0 0 10px;">Al enviar tu referencia, recibirás un enlace privado donde aparecerá el botón de descarga desde MEGA apenas validemos el pago.</p>
+
+        {% if messages %}
+          {% for m in messages %}
+            <div class="err">{{ m }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label>Tu nombre *</label>
+          <input type="text" name="nombre_cliente" required placeholder="Nombre y apellido">
+
+          <label>Correo electrónico (opcional)</label>
+          <input type="email" name="email_cliente" placeholder="tu@correo.com">
+
+          <label>WhatsApp (opcional)</label>
+          <input type="text" name="whatsapp_cliente" placeholder="Ej: 04141234567">
+
+          <label>Método de pago *</label>
+          <select name="metodo_pago" required>
+            <option value="pago_movil">Pago Móvil (Venezuela)</option>
+            <option value="binance">Binance Pay</option>
+            <option value="paypal">PayPal</option>
+          </select>
+
+          <label>Monto pagado / donado</label>
+          <input type="text" name="monto_pagado" placeholder="Ej: $5 USD o Bs. 250">
+
+          <label>Número de referencia / Order ID *</label>
+          <input type="text" name="referencia_pago" required placeholder="Últimos dígitos o ID de transacción">
+
+          <label>Banco emisor (solo si pagaste por Pago Móvil)</label>
+          <input type="text" name="banco_emisor" placeholder="Ej: Banesco, Mercantil, Venezuela">
+
+          <label>Captura del comprobante (opcional)</label>
+          <input type="file" name="comprobante" accept="image/*">
+
+          <button type="submit" class="btn">Enviar Comprobante</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

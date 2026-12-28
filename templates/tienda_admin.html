@@ -1,0 +1,313 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda &amp; Descargas · Admin · Soluciones HC</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #060b16; color: #f1f5f9; }
+    a { color: inherit; text-decoration: none; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; background: #0b1220; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .brand { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; }
+    .brand span { color: #38bdf8; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #1e293b; color: #f8fafc; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #334155; }
+    .btn-primary { background: #0284c7; border-color: #0284c7; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success { background: #16a34a; border-color: #16a34a; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: #dc2626; border-color: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab { padding: 9px 16px; border-radius: 8px; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); font-size: 13px; font-weight: 600; color: #cbd5e1; }
+    .tab.active { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .badge { background: #ef4444; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+    .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #a7f3d0; }
+    .msg.warning { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: #fde68a; }
+    .msg.error { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: #fecaca; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #0f172a; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px; }
+    .card h2 { margin: 0 0 14px; font-size: 16px; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; margin-top: 10px; }
+    input[type="text"], input[type="number"], input[type="url"], input[type="file"], select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
+      background: #0b1220; color: #f8fafc; font-size: 13px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: #cbd5e1; }
+    .check-row input { width: auto; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .item-card { background: #0b1220; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .item-card img { width: 100%; height: 150px; object-fit: cover; background: #111827; }
+    .item-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.16); color: #7dd3fc; }
+    .pill.off { background: rgba(148,163,184,0.18); color: #94a3b8; }
+    .pill.ok { background: rgba(34,197,94,0.18); color: #86efac; }
+    .pill.pend { background: rgba(245,158,11,0.18); color: #fde68a; }
+    .pill.rej { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; vertical-align: top; }
+    th { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .muted { color: #94a3b8; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">SOLUCIONES TECNOLÓGICAS · <span>Tienda &amp; Descargas</span></div>
+    <div class="nav-actions">
+      <a class="btn btn-success" href="/descargas/" target="_blank">Ver Landing Pública</a>
+      <a class="btn" href="/dashboard/">← Volver al Admin</a>
+    </div>
+  </div>
+
+  <div class="container">
+    {% if messages %}
+      {% for m in messages %}
+        <div class="msg {{ m.tags }}">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="tabs">
+      <a class="tab {% if tab == 'catalogo' %}active{% endif %}" href="/tienda-admin/?tab=catalogo">Catálogo de Recursos ({{ recursos|length }})</a>
+      <a class="tab {% if tab == 'ordenes' %}active{% endif %}" href="/tienda-admin/?tab=ordenes">
+        Validación de Pagos
+        {% if pendientes_count %}<span class="badge">{{ pendientes_count }}</span>{% endif %}
+      </a>
+      <a class="tab {% if tab == 'pagos' %}active{% endif %}" href="/tienda-admin/?tab=pagos">Configuración de Pagos</a>
+    </div>
+
+    {% if tab == 'catalogo' %}
+      <div class="grid">
+        <div class="card">
+          <h2>{% if recurso_editar %}Editar Recurso{% else %}Nuevo Recurso Digital{% endif %}</h2>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="guardar_recurso">
+            {% if recurso_editar %}
+              <input type="hidden" name="recurso_id" value="{{ recurso_editar.id }}">
+            {% endif %}
+
+            <label>Título *</label>
+            <input type="text" name="titulo" required value="{{ recurso_editar.titulo|default:'' }}" placeholder="Ej: Partitura Karaoke - Canción X">
+
+            <label>Categoría</label>
+            <select name="categoria">
+              <option value="partituras" {% if recurso_editar.categoria == 'partituras' %}selected{% endif %}>Partituras / Música / Karaoke</option>
+              <option value="libros" {% if recurso_editar.categoria == 'libros' %}selected{% endif %}>Libros / Guías</option>
+              <option value="software" {% if recurso_editar.categoria == 'software' %}selected{% endif %}>Software / Herramientas</option>
+              <option value="cursos" {% if recurso_editar.categoria == 'cursos' %}selected{% endif %}>Cursos / Plantillas</option>
+              <option value="otros" {% if recurso_editar.categoria == 'otros' %}selected{% endif %}>Otros</option>
+            </select>
+
+            <label>Tipo de cobro</label>
+            <select name="tipo_cobro">
+              <option value="venta" {% if recurso_editar.tipo_cobro == 'venta' %}selected{% endif %}>Precio Fijo</option>
+              <option value="donacion" {% if recurso_editar.tipo_cobro == 'donacion' %}selected{% endif %}>Donación (Aporte voluntario)</option>
+            </select>
+
+            <label>Precio / Donación sugerida (USD)</label>
+            <input type="number" step="0.01" min="0" name="precio_usd" value="{{ recurso_editar.precio_usd|default:'0.00' }}">
+
+            <label>Descripción *</label>
+            <textarea name="descripcion" required placeholder="Qué incluye la descarga (formato PDF, MIDI, pistas separadas, etc.)">{{ recurso_editar.descripcion|default:'' }}</textarea>
+
+            <label>Enlace privado de descarga (MEGA) *</label>
+            <input type="url" name="url_descarga_mega" required value="{{ recurso_editar.url_descarga_mega|default:'' }}" placeholder="https://mega.nz/...">
+
+            <label>Imagen de portada (opcional)</label>
+            <input type="file" name="imagen" accept="image/*">
+
+            <label class="check-row">
+              <input type="checkbox" name="mostrar_en_landing" {% if not recurso_editar or recurso_editar.mostrar_en_landing %}checked{% endif %}>
+              Mostrar en la landing pública (/descargas/)
+            </label>
+            <label class="check-row">
+              <input type="checkbox" name="activo" {% if not recurso_editar or recurso_editar.activo %}checked{% endif %}>
+              Activo (disponible para compra/donación)
+            </label>
+
+            <div style="display:flex; gap:8px; margin-top:16px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Guardar Recurso</button>
+              {% if recurso_editar %}
+                <a href="/tienda-admin/?tab=catalogo" class="btn">Cancelar</a>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Recursos Publicados</h2>
+          {% if recursos %}
+            <div class="cards-grid">
+              {% for r in recursos %}
+                <div class="item-card">
+                  {% if r.imagen_base64 %}
+                    <img src="{{ r.imagen_base64 }}" alt="{{ r.titulo }}">
+                  {% endif %}
+                  <div class="item-body">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <span class="pill">{{ r.get_categoria_display }}</span>
+                      {% if r.mostrar_en_landing %}
+                        <span class="pill ok">Público</span>
+                      {% else %}
+                        <span class="pill off">Oculto</span>
+                      {% endif %}
+                    </div>
+                    <div style="font-weight:700; font-size:15px;">{{ r.titulo }}</div>
+                    <div class="muted">{{ r.get_tipo_cobro_display }} · ${{ r.precio_usd }} USD</div>
+                    <div class="muted">{{ r.descripcion|truncatechars:95 }}</div>
+                    <div class="item-actions">
+                      <a class="btn" href="/tienda-admin/?tab=catalogo&editar={{ r.id }}">Editar</a>
+                      <button type="button" class="btn btn-primary" onclick="copiarLink('{{ request.scheme }}://{{ request.get_host }}/descargas/{{ r.slug }}/')">Copiar Link YT</button>
+                      <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="toggle_landing">
+                        <input type="hidden" name="recurso_id" value="{{ r.id }}">
+                        <button type="submit" class="btn">{% if r.mostrar_en_landing %}Ocultar{% else %}Mostrar{% endif %}</button>
+                      </form>
+                      <form method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar este recurso?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="eliminar_recurso">
+                        <input type="hidden" name="recurso_id" value="{{ r.id }}">
+                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="muted">Aún no has creado recursos digitales. Usa el formulario de la izquierda para publicar el primero.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    {% elif tab == 'ordenes' %}
+      <div class="card">
+        <h2>Órdenes y Validación de Pagos</h2>
+        {% if ordenes %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código / Fecha</th>
+                  <th>Recurso</th>
+                  <th>Cliente</th>
+                  <th>Pago / Referencia</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for o in ordenes %}
+                  <tr>
+                    <td>
+                      <strong>{{ o.codigo }}</strong><br>
+                      <span class="muted">{{ o.creado_en|date:"d/m/Y H:i" }}</span>
+                    </td>
+                    <td>{{ o.recurso.titulo }}</td>
+                    <td>
+                      {{ o.nombre_cliente }}<br>
+                      {% if o.whatsapp_cliente %}<span class="muted">WA: {{ o.whatsapp_cliente }}</span><br>{% endif %}
+                      {% if o.email_cliente %}<span class="muted">{{ o.email_cliente }}</span>{% endif %}
+                    </td>
+                    <td>
+                      <strong>{{ o.get_metodo_pago_display }}</strong><br>
+                      Ref: <code>{{ o.referencia_pago }}</code><br>
+                      {% if o.monto_pagado %}<span class="muted">Monto: {{ o.monto_pagado }}</span><br>{% endif %}
+                      {% if o.banco_emisor %}<span class="muted">Banco: {{ o.banco_emisor }}</span><br>{% endif %}
+                      {% if o.comprobante_base64 %}
+                        <a class="muted" style="color:#38bdf8; text-decoration:underline;" href="{{ o.comprobante_base64 }}" target="_blank">Ver comprobante</a>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if o.estado == 'aprobado' %}
+                        <span class="pill ok">Aprobado</span>
+                      {% elif o.estado == 'rechazado' %}
+                        <span class="pill rej">Rechazado</span>
+                      {% else %}
+                        <span class="pill pend">Pendiente</span>
+                      {% endif %}
+                      <div style="margin-top:6px;">
+                        <a class="muted" style="color:#7dd3fc; text-decoration:underline;" href="/descargas/orden/{{ o.token }}/" target="_blank">Abrir link de orden</a>
+                      </div>
+                    </td>
+                    <td>
+                      <form method="post" style="display:flex; flex-direction:column; gap:6px; min-width:150px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="orden_id" value="{{ o.id }}">
+                        <input type="text" name="nota_admin" value="{{ o.nota_admin }}" placeholder="Nota opcional...">
+                        <div style="display:flex; gap:6px;">
+                          <button type="submit" name="accion" value="aprobar_orden" class="btn btn-success" style="flex:1;">Aprobar</button>
+                          <button type="submit" name="accion" value="rechazar_orden" class="btn btn-danger" style="flex:1;">Rechazar</button>
+                        </div>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="muted">Todavía no hay órdenes registradas.</p>
+        {% endif %}
+      </div>
+
+    {% elif tab == 'pagos' %}
+      <div class="card" style="max-width:720px;">
+        <h2>Datos de Cobro (Binance, PayPal y Pago Móvil)</h2>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="guardar_config">
+
+          <h3 style="margin:14px 0 4px; font-size:14px; color:#38bdf8;">Binance Pay</h3>
+          <label>Binance Pay ID</label>
+          <input type="text" name="binance_id" value="{{ config.binance_id }}" placeholder="Ej: 123456789">
+          <label>Correo Binance</label>
+          <input type="text" name="binance_correo" value="{{ config.binance_correo }}" placeholder="tu@correo.com">
+          <label>Imagen QR Binance (opcional)</label>
+          <input type="file" name="binance_qr" accept="image/*">
+
+          <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">PayPal</h3>
+          <label>Enlace PayPal.me</label>
+          <input type="url" name="paypal_url" value="{{ config.paypal_url }}" placeholder="https://paypal.me/tuusuario">
+          <label>Correo PayPal</label>
+          <input type="text" name="paypal_correo" value="{{ config.paypal_correo }}" placeholder="tu@paypal.com">
+
+          <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">Pago Móvil (Venezuela)</h3>
+          <label>Banco</label>
+          <input type="text" name="pago_movil_banco" value="{{ config.pago_movil_banco }}" placeholder="Ej: Mercantil / Banesco / BDV">
+          <label>Cédula / RIF</label>
+          <input type="text" name="pago_movil_cedula" value="{{ config.pago_movil_cedula }}" placeholder="V-12345678">
+          <label>Teléfono</label>
+          <input type="text" name="pago_movil_telefono" value="{{ config.pago_movil_telefono }}" placeholder="0414-0000000">
+          <label>Tasa referencial Bs. por 1 USD</label>
+          <input type="number" step="0.01" min="0" name="tasa_bs_usd" value="{{ config.tasa_bs_usd }}">
+
+          <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">WhatsApp de Notificaciones</h3>
+          <label>Número con código de país (sin + ni espacios)</label>
+          <input type="text" name="whatsapp_admin" value="{{ config.whatsapp_admin }}" placeholder="Ej: 584141234567">
+
+          <div style="margin-top:18px;">
+            <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+    function copiarLink(url) {
+      navigator.clipboard.writeText(url).then(() => {
+        alert("Enlace listo para YouTube:\n" + url);
+      });
+    }
+  </script>
+</body>
+</html>

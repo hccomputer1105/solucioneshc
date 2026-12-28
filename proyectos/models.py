@@ -533,3 +533,108 @@ class PublicidadPortal(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+# --- MODULO: TIENDA Y DESCARGAS DIGITALES ---
+import uuid
+from django.utils.text import slugify
+
+
+class ConfiguracionPagos(models.Model):
+    binance_id = models.CharField(max_length=120, blank=True, default="")
+    binance_correo = models.CharField(max_length=150, blank=True, default="")
+    binance_qr_base64 = models.TextField(blank=True, default="")
+    paypal_url = models.URLField(max_length=300, blank=True, default="")
+    paypal_correo = models.CharField(max_length=150, blank=True, default="")
+    pago_movil_banco = models.CharField(max_length=100, blank=True, default="")
+    pago_movil_cedula = models.CharField(max_length=40, blank=True, default="")
+    pago_movil_telefono = models.CharField(max_length=40, blank=True, default="")
+    tasa_bs_usd = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    whatsapp_admin = models.CharField(max_length=30, blank=True, default="")
+    actualizado_en = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "Configuraci?n de Pagos (Soluciones HC)"
+
+
+class RecursoDigital(models.Model):
+    CATEGORIAS = [
+        ("partituras", "Partituras / M?sica / Karaoke"),
+        ("libros", "Libros / Gu?as"),
+        ("software", "Software / Herramientas"),
+        ("cursos", "Cursos / Plantillas"),
+        ("otros", "Otros"),
+    ]
+    TIPOS_COBRO = [
+        ("venta", "Precio Fijo"),
+        ("donacion", "Donaci?n (Aporte voluntario)"),
+    ]
+
+    titulo = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=200, unique=True, blank=True)
+    categoria = models.CharField(max_length=30, choices=CATEGORIAS, default="partituras")
+    descripcion = models.TextField()
+    imagen_base64 = models.TextField(blank=True, default="")
+    tipo_cobro = models.CharField(max_length=20, choices=TIPOS_COBRO, default="venta")
+    precio_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    url_descarga_mega = models.URLField(max_length=500)
+    activo = models.BooleanField(default=True)
+    mostrar_en_landing = models.BooleanField(default=True)
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-creado_en"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.titulo)[:170] or "recurso"
+            slug = base
+            n = 1
+            while RecursoDigital.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base}-{n}"
+                n += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.titulo} ({self.get_tipo_cobro_display()})"
+
+
+class OrdenDescarga(models.Model):
+    METODOS = [
+        ("binance", "Binance Pay"),
+        ("paypal", "PayPal"),
+        ("pago_movil", "Pago M?vil (Venezuela)"),
+    ]
+    ESTADOS = [
+        ("pendiente", "Pendiente de validaci?n"),
+        ("aprobado", "Aprobado"),
+        ("rechazado", "Rechazado"),
+    ]
+
+    codigo = models.CharField(max_length=20, unique=True, editable=False)
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    recurso = models.ForeignKey(RecursoDigital, on_delete=models.CASCADE, related_name="ordenes")
+    nombre_cliente = models.CharField(max_length=120)
+    email_cliente = models.EmailField(blank=True, default="")
+    whatsapp_cliente = models.CharField(max_length=30, blank=True, default="")
+    metodo_pago = models.CharField(max_length=20, choices=METODOS)
+    monto_pagado = models.CharField(max_length=60, blank=True, default="")
+    referencia_pago = models.CharField(max_length=120)
+    banco_emisor = models.CharField(max_length=100, blank=True, default="")
+    comprobante_base64 = models.TextField(blank=True, default="")
+    nota_admin = models.CharField(max_length=255, blank=True, default="")
+    estado = models.CharField(max_length=20, choices=ESTADOS, default="pendiente")
+    creado_en = models.DateTimeField(auto_now_add=True)
+    aprobado_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-creado_en"]
+
+    def save(self, *args, **kwargs):
+        if not self.codigo:
+            self.codigo = f"SHC-{uuid.uuid4().hex[:6].upper()}"
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.codigo} - {self.recurso.titulo} [{self.estado}]"
