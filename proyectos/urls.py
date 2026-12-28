@@ -51,4 +51,5 @@ urlpatterns += [
 urlpatterns += [
     path('publicidad-web-admin/', views_publicidad_web.publicidad_web_admin_view, name='publicidad_web_admin'),
     path('api/publicidad-web/', views_publicidad_web.api_publicidad_web, name='api_publicidad_web'),
+    path('api/novedades-web/', views_publicidad_web.api_publicidad_web, name='api_novedades_web'),
 ]
