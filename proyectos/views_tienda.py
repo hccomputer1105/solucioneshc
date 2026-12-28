@@ -103,6 +103,24 @@ def _enviar_correo_aprobacion(orden, request):
         return False, f"Error enviando correo: {e}"
 
 
+def _enmascarar(valor, visibles=4):
+    s = (valor or "").strip()
+    if not s:
+        return "No configurado"
+    if len(s) <= visibles:
+        return "*" * len(s)
+    return ("*" * (len(s) - visibles)) + s[-visibles:]
+
+
+def _enmascarar_correo(valor):
+    s = (valor or "").strip()
+    if not s or "@" not in s:
+        return _enmascarar(s, 3)
+    usuario, dominio = s.split("@", 1)
+    pref = usuario[:2] if len(usuario) >= 2 else usuario[:1]
+    return f"{pref}***@{dominio}"
+
+
 def _obtener_config_pagos():
     config, _ = ConfiguracionPagos.objects.get_or_create(pk=1)
     return config
@@ -233,7 +251,24 @@ def tienda_admin_view(request):
                 messages.warning(request, f"No se pudo reenviar el correo: {info_correo}")
             return redirect("/tienda-admin/?tab=ordenes")
 
+        elif accion == "desbloquear_pagos":
+            clave = request.POST.get("clave_admin", "")
+            if request.user.check_password(clave):
+                request.session["pagos_desbloqueado"] = True
+                messages.success(request, "Configuracion de pagos desbloqueada para edicion.")
+            else:
+                messages.error(request, "Contrasena incorrecta. No se desbloqueo la configuracion.")
+            return redirect("/tienda-admin/?tab=pagos")
+
+        elif accion == "bloquear_pagos":
+            request.session.pop("pagos_desbloqueado", None)
+            messages.success(request, "Configuracion de pagos bloqueada nuevamente.")
+            return redirect("/tienda-admin/?tab=pagos")
+
         elif accion == "guardar_config":
+            if not request.session.get("pagos_desbloqueado"):
+                messages.error(request, "Debes desbloquear la configuracion con tu contrasena para guardar cambios.")
+                return redirect("/tienda-admin/?tab=pagos")
             config.binance_id = request.POST.get("binance_id", "").strip()
             config.binance_correo = request.POST.get("binance_correo", "").strip()
             qr = _archivo_a_base64(request.FILES.get("binance_qr"))
@@ -262,9 +297,23 @@ def tienda_admin_view(request):
         o.wa_revision_url, o.wa_aprobado_url = _construir_wa_urls(o, request)
     pendientes_count = sum(1 for o in ordenes if o.estado == "pendiente")
 
+    pagos_desbloqueado = bool(request.session.get("pagos_desbloqueado"))
+    config_masked = {
+        "binance_id": _enmascarar(config.binance_id, 3),
+        "binance_correo": _enmascarar_correo(config.binance_correo),
+        "paypal_url": _enmascarar(config.paypal_url, 10),
+        "paypal_correo": _enmascarar_correo(config.paypal_correo),
+        "pago_movil_banco": config.pago_movil_banco or "No configurado",
+        "pago_movil_cedula": _enmascarar(config.pago_movil_cedula, 3),
+        "pago_movil_telefono": _enmascarar(config.pago_movil_telefono, 4),
+        "whatsapp_admin": _enmascarar(config.whatsapp_admin, 4),
+    }
+
     return render(request, "tienda_admin.html", {
         "tab": tab,
         "config": config,
+        "config_masked": config_masked,
+        "pagos_desbloqueado": pagos_desbloqueado,
         "recursos": recursos,
         "recurso_editar": recurso_editar,
         "ordenes": ordenes,

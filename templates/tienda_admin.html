@@ -283,50 +283,94 @@
 
     {% elif tab == 'pagos' %}
       <div class="card" style="max-width:720px;">
-        <h2>Datos de Cobro (Binance, PayPal y Pago Móvil)</h2>
-        <form method="post" enctype="multipart/form-data">
-          {% csrf_token %}
-          <input type="hidden" name="accion" value="guardar_config">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+          <h2 style="margin:0;">Datos de Cobro (Binance, PayPal y Pago M&oacute;vil)</h2>
+          {% if pagos_desbloqueado %}
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" name="accion" value="bloquear_pagos" class="btn btn-danger">Bloquear datos</button>
+            </form>
+          {% else %}
+            <span class="pill pend">Modo protegido (solo lectura)</span>
+          {% endif %}
+        </div>
 
-          <h3 style="margin:14px 0 4px; font-size:14px; color:#38bdf8;">Binance Pay</h3>
-          <label>Binance Pay ID</label>
-          <input type="text" name="binance_id" value="{{ config.binance_id }}" placeholder="Ej: 123456789">
-          <label>Correo Binance</label>
-          <input type="text" name="binance_correo" value="{{ config.binance_correo }}" placeholder="tu@correo.com">
-          <label>Imagen QR Binance (opcional)</label>
-          <input type="file" name="binance_qr" accept="image/*">
+        {% if not pagos_desbloqueado %}
+          <p class="muted" style="margin-top:0;">Por seguridad, las cuentas bancarias est&aacute;n ocultas y bloqueadas contra cambios accidentales.</p>
 
-          <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">PayPal</h3>
-          <label>Enlace PayPal.me</label>
-          <input type="url" name="paypal_url" value="{{ config.paypal_url }}" placeholder="https://paypal.me/tuusuario">
-          <label>Correo PayPal</label>
-          <input type="text" name="paypal_correo" value="{{ config.paypal_correo }}" placeholder="tu@paypal.com">
-
-          <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">Pago Móvil (Venezuela)</h3>
-          <label>Banco</label>
-          <input type="text" name="pago_movil_banco" value="{{ config.pago_movil_banco }}" placeholder="Ej: Mercantil / Banesco / BDV">
-          <label>Cédula / RIF</label>
-          <input type="text" name="pago_movil_cedula" value="{{ config.pago_movil_cedula }}" placeholder="V-12345678">
-          <label>Teléfono</label>
-          <input type="text" name="pago_movil_telefono" value="{{ config.pago_movil_telefono }}" placeholder="0414-0000000">
-          <label>Imagen QR Pago M?vil (opcional)</label>
-          <input type="file" name="pago_movil_qr" accept="image/*">
-          <label>Tasa referencial Bs. por 1 USD</label>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input type="number" step="0.01" min="0" name="tasa_bs_usd" value="{{ config.tasa_bs_usd }}" style="flex:1;">
-            <button type="submit" name="accion" value="sincronizar_bcv" class="btn btn-success" formnovalidate style="white-space:nowrap;">
-              Actualizar con BCV
-            </button>
+          <div style="background:#0b1220; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:14px; font-size:13px; line-height:1.7; margin-bottom:16px;">
+            <strong style="color:#38bdf8;">Binance Pay</strong><br>
+            ID: <code>{{ config_masked.binance_id }}</code> &nbsp;|&nbsp; Correo: <code>{{ config_masked.binance_correo }}</code><br>
+            <strong style="color:#38bdf8;">PayPal</strong><br>
+            URL: <code>{{ config_masked.paypal_url }}</code> &nbsp;|&nbsp; Correo: <code>{{ config_masked.paypal_correo }}</code><br>
+            <strong style="color:#38bdf8;">Pago M&oacute;vil (Venezuela)</strong><br>
+            Banco: <code>{{ config_masked.pago_movil_banco }}</code> &nbsp;|&nbsp; C&eacute;dula/RIF: <code>{{ config_masked.pago_movil_cedula }}</code> &nbsp;|&nbsp; Tel: <code>{{ config_masked.pago_movil_telefono }}</code><br>
+            <strong style="color:#38bdf8;">WhatsApp de Notificaciones</strong><br>
+            N&uacute;mero: <code>{{ config_masked.whatsapp_admin }}</code>
           </div>
 
-          <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">WhatsApp de Notificaciones</h3>
-          <label>Número con código de país (sin + ni espacios)</label>
-          <input type="text" name="whatsapp_admin" value="{{ config.whatsapp_admin }}" placeholder="Ej: 584141234567">
+          <form method="post" style="background:#0b1220; border:1px solid rgba(56,189,248,0.25); border-radius:10px; padding:14px; margin-bottom:16px;">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="sincronizar_bcv">
+            <label style="margin-top:0;">Tasa referencial Bs. por 1 USD</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" value="{{ config.tasa_bs_usd }}" readonly style="flex:1; opacity:0.85;">
+              <button type="submit" class="btn btn-success" style="white-space:nowrap;">Actualizar con BCV</button>
+            </div>
+          </form>
 
-          <div style="margin-top:18px;">
-            <button type="submit" class="btn btn-primary">Guardar Configuración</button>
-          </div>
-        </form>
+          <form method="post" style="background:#0b1220; border:1px solid rgba(245,158,11,0.35); border-radius:10px; padding:14px;">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="desbloquear_pagos">
+            <label style="margin-top:0; color:#fde68a;">Ingresa tu contrase&ntilde;a de Admin para ver o modificar estos datos</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="password" name="clave_admin" required placeholder="Tu contrase&ntilde;a de acceso" style="flex:1; padding:9px 11px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:#060b16; color:#f8fafc;">
+              <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Desbloquear</button>
+            </div>
+          </form>
+        {% else %}
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="guardar_config">
+
+            <h3 style="margin:14px 0 4px; font-size:14px; color:#38bdf8;">Binance Pay</h3>
+            <label>Binance Pay ID</label>
+            <input type="text" name="binance_id" value="{{ config.binance_id }}" placeholder="Ej: 123456789">
+            <label>Correo Binance</label>
+            <input type="text" name="binance_correo" value="{{ config.binance_correo }}" placeholder="tu@correo.com">
+            <label>Imagen QR Binance (opcional)</label>
+            <input type="file" name="binance_qr" accept="image/*">
+
+            <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">PayPal</h3>
+            <label>Enlace PayPal.me</label>
+            <input type="url" name="paypal_url" value="{{ config.paypal_url }}" placeholder="https://paypal.me/tuusuario">
+            <label>Correo PayPal</label>
+            <input type="text" name="paypal_correo" value="{{ config.paypal_correo }}" placeholder="tu@paypal.com">
+
+            <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">Pago M&oacute;vil (Venezuela)</h3>
+            <label>Banco</label>
+            <input type="text" name="pago_movil_banco" value="{{ config.pago_movil_banco }}" placeholder="Ej: Mercantil / Banesco / BDV">
+            <label>C&eacute;dula / RIF</label>
+            <input type="text" name="pago_movil_cedula" value="{{ config.pago_movil_cedula }}" placeholder="V-12345678">
+            <label>Tel&eacute;fono</label>
+            <input type="text" name="pago_movil_telefono" value="{{ config.pago_movil_telefono }}" placeholder="0414-0000000">
+            <label>Imagen QR Pago M&oacute;vil (opcional)</label>
+            <input type="file" name="pago_movil_qr" accept="image/*">
+            <label>Tasa referencial Bs. por 1 USD</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="number" step="0.01" min="0" name="tasa_bs_usd" value="{{ config.tasa_bs_usd }}" style="flex:1;">
+              <button type="submit" name="accion" value="sincronizar_bcv" class="btn btn-success" formnovalidate style="white-space:nowrap;">Actualizar con BCV</button>
+            </div>
+
+            <h3 style="margin:18px 0 4px; font-size:14px; color:#38bdf8;">WhatsApp de Notificaciones</h3>
+            <label>N&uacute;mero con c&oacute;digo de pa&iacute;s (sin + ni espacios)</label>
+            <input type="text" name="whatsapp_admin" value="{{ config.whatsapp_admin }}" placeholder="Ej: 584141234567">
+
+            <div style="margin-top:18px; display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary">Guardar Configuraci&oacute;n</button>
+            </div>
+          </form>
+        {% endif %}
       </div>
     {% endif %}
   </div>
