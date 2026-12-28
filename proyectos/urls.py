@@ -1,3 +1,4 @@
+from . import views_registro_tarjeta
 from . import views_publicidad_web
 from . import views_tienda
 from .views import creador_publicidad_view, api_mejorar_copy
@@ -52,4 +53,8 @@ urlpatterns += [
     path('publicidad-web-admin/', views_publicidad_web.publicidad_web_admin_view, name='publicidad_web_admin'),
     path('api/publicidad-web/', views_publicidad_web.api_publicidad_web, name='api_publicidad_web'),
     path('api/novedades-web/', views_publicidad_web.api_publicidad_web, name='api_novedades_web'),
+]
+
+urlpatterns += [
+    path('registro-tarjeta/', views_registro_tarjeta.registro_tarjeta_view, name='registro_tarjeta'),
 ]

@@ -1,0 +1,127 @@
+﻿<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crear Tarjeta Digital (15 d&iacute;as gratis) | Soluciones Tecnol&oacute;gicas</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at 50% 0%, rgba(14,165,233,0.16), transparent 55%), #060d1a;
+        color: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .box {
+        width: 100%;
+        max-width: 430px;
+        background: #0f172a;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 18px;
+        padding: 28px 24px;
+        box-shadow: 0 24px 54px rgba(0,0,0,0.55);
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #6ee7b7;
+        background: rgba(16,185,129,0.16);
+        border: 1px solid rgba(16,185,129,0.35);
+        margin-bottom: 12px;
+      }
+      h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+      h1 span { color: #0ea5e9; }
+      p.sub { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
+      .msg {
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        margin-bottom: 12px;
+        background: rgba(239,68,68,0.15);
+        border: 1px solid rgba(239,68,68,0.4);
+        color: #fecaca;
+      }
+      label { display: block; font-size: 12px; color: #cbd5e1; margin: 11px 0 5px; font-weight: 600; }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: #081122;
+        color: #f8fafc;
+        font-size: 14px;
+      }
+      input:focus { outline: none; border-color: #0ea5e9; }
+      .btn {
+        width: 100%;
+        margin-top: 18px;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #0ea5e9;
+        color: #04101e;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .btn:hover { background: #38bdf8; }
+      .links {
+        margin-top: 16px;
+        text-align: center;
+        font-size: 12.5px;
+        color: #94a3b8;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .links a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+      .links a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <main class="box">
+      <span class="badge">15 D&Iacute;AS DE PRUEBA GRATIS</span>
+      <h1>Crea tu <span>Tarjeta Digital</span></h1>
+      <p class="sub">Reg&iacute;strate para personalizar tu tarjeta ejecutiva. Luego de la prueba podr&aacute;s activar tu plan mensual o anual.</p>
+
+      {% if messages %}
+        {% for m in messages %}
+          <div class="msg">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <label>Nombre completo *</label>
+        <input type="text" name="nombre" required value="{{ form_data.nombre|default:'' }}" placeholder="Ej: Carlos P&eacute;rez" />
+
+        <label>Correo electr&oacute;nico *</label>
+        <input type="email" name="email" required value="{{ form_data.email|default:'' }}" placeholder="tu@correo.com" />
+
+        <label>Usuario de acceso (sin espacios) *</label>
+        <input type="text" name="username" required value="{{ form_data.username|default:'' }}" placeholder="Ej: carlosperez" />
+
+        <label>Contrase&ntilde;a *</label>
+        <input type="password" name="password" required minlength="6" placeholder="M&iacute;nimo 6 caracteres" />
+
+        <label>Repetir contrase&ntilde;a *</label>
+        <input type="password" name="password2" required minlength="6" placeholder="Confirma tu contrase&ntilde;a" />
+
+        <button type="submit" class="btn">Crear cuenta y empezar prueba &rarr;</button>
+      </form>
+
+      <div class="links">
+        <a href="/login/">&larr; Ya tengo cuenta, iniciar sesi&oacute;n</a>
+        
+        <a href="/registro-tarjeta/" style="display:block; text-align:center; margin-top:12px; color:#38bdf8; font-size:13px; font-weight:700; text-decoration:none;">&iquest;No tienes cuenta? Crea tu Tarjeta Digital gratis (15 d&iacute;as)</a>
+        <a href="/" style="color:#94a3b8;">Volver al sitio web principal</a>
+      </div>
+    </main>
+  </body>
+</html>
