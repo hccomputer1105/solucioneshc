@@ -127,10 +127,14 @@
         color: #38bdf8 !important;
       }
 
-      /* FRANJA SUPERIOR DE PUBLICIDAD WEB (DEBAJO DEL HEADER) */
+      /* FRANJA SUPERIOR DE ANUNCIOS (DISEÑO HORIZONTAL ELEGANTE) */
       .shc-pub-strip {
         display: none;
-        background: #081122 !important;
+        background: linear-gradient(
+          180deg,
+          rgba(14, 165, 233, 0.08) 0%,
+          rgba(6, 13, 26, 0.96) 100%
+        ) !important;
         border-bottom: 1px solid rgba(56, 189, 248, 0.22);
         padding: 14px 5%;
       }
@@ -142,38 +146,45 @@
       .shc-pub-strip-inner {
         max-width: 1220px;
         margin: 0 auto;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
         gap: 14px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(14, 165, 233, 0.5) transparent;
       }
 
       .shc-pub-tile {
-        flex: 0 0 220px;
-        background: #111c33 !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        border-radius: 12px;
-        overflow: hidden;
+        background: linear-gradient(
+          135deg,
+          rgba(17, 28, 51, 0.96),
+          rgba(11, 22, 42, 0.96)
+        ) !important;
+        border: 1px solid rgba(56, 189, 248, 0.28) !important;
+        border-radius: 14px;
+        padding: 12px 16px;
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        gap: 16px;
         text-decoration: none !important;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
         transition:
           transform 0.2s ease,
-          border-color 0.2s ease;
-        cursor: pointer;
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
       }
 
       .shc-pub-tile:hover {
         transform: translateY(-2px);
         border-color: #38bdf8 !important;
+        box-shadow: 0 14px 30px rgba(14, 165, 233, 0.18);
       }
 
       .shc-pub-tile-media {
-        width: 100%;
-        height: 112px;
+        flex: 0 0 84px;
+        width: 84px;
+        height: 64px;
+        border-radius: 10px;
         background: #060d1a;
+        border: 1px solid rgba(255, 255, 255, 0.12);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -195,32 +206,79 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(6, 13, 26, 0.35);
+        background: rgba(6, 13, 26, 0.42);
         color: #ffffff;
-        font-size: 28px;
+        font-size: 20px;
       }
 
       .shc-pub-tile-body {
-        padding: 9px 11px;
+        flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         gap: 3px;
       }
 
+      .shc-pub-tile-badge {
+        display: inline-block;
+        width: fit-content;
+        font-size: 10px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #38bdf8 !important;
+        background: rgba(14, 165, 233, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 999px;
+        padding: 2px 8px;
+      }
+
       .shc-pub-tile-title {
-        font-size: 12.5px !important;
+        font-size: 15px !important;
         font-weight: 700 !important;
-        color: #f8fafc !important;
+        color: #ffffff !important;
         line-height: 1.3;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
+      .shc-pub-tile-dates {
+        font-size: 11.5px !important;
+        color: #94a3b8 !important;
+      }
+
       .shc-pub-tile-cta {
-        font-size: 11px !important;
-        font-weight: 700 !important;
-        color: #38bdf8 !important;
+        flex-shrink: 0;
+        padding: 8px 14px;
+        border-radius: 9px;
+        background: #0ea5e9;
+        color: #04101e !important;
+        font-size: 12.5px !important;
+        font-weight: 800 !important;
+        white-space: nowrap;
+        transition: background 0.2s ease;
+      }
+
+      .shc-pub-tile:hover .shc-pub-tile-cta {
+        background: #38bdf8;
+      }
+
+      @media (max-width: 640px) {
+        .shc-pub-tile {
+          flex-wrap: wrap;
+          padding: 12px;
+          gap: 12px;
+        }
+        .shc-pub-tile-media {
+          flex: 0 0 64px;
+          width: 64px;
+          height: 54px;
+        }
+        .shc-pub-tile-cta {
+          width: 100%;
+          text-align: center;
+        }
       }
 
       /* MODAL / BANNER AL INICIAR LA PÁGINA */
@@ -797,10 +855,6 @@
         .pillar-card .btn {
           width: 100% !important;
         }
-
-        .shc-pub-tile {
-          flex: 0 0 185px;
-        }
       }
     </style>
   </head>
@@ -893,7 +947,7 @@
         </div>
       </header>
 
-      <!-- FRANJA SUPERIOR DE PUBLICIDAD WEB (DESDE RENDER /api/publicidad-web/) -->
+      <!-- FRANJA SUPERIOR DE PUBLICIDAD WEB (DESDE RENDER /api/novedades-web/) -->
       <div id="shc-pub-strip" class="shc-pub-strip" aria-label="Anuncios activos">
         <div id="shc-pub-strip-inner" class="shc-pub-strip-inner"></div>
       </div>
@@ -1300,7 +1354,7 @@
       const GOOGLE_BOOKING_URL =
         "https://calendar.app.google/FpgnirPCezsmduFa7";
 
-      // PUBLICIDAD WEB (BANNER INICIAL + FRANJA SUPERIOR DEBAJO DEL MENÚ)
+      // PUBLICIDAD WEB (BANNER INICIAL + FRANJA SUPERIOR HORIZONTAL)
       let pubBannerItems = [];
       let pubBannerIdx = 0;
 
@@ -1330,7 +1384,7 @@
             mediaBox.innerHTML = `<video src="${item.video_url}" controls playsinline></video>`;
           }
         } else if (item.imagen) {
-          mediaBox.innerHTML = `<img src="${item.imagen}" alt="${item.titulo || "Anuncio"}">`;
+          mediaBox.innerHTML = `<img src="${item.imagen}" alt="${item.titulo || "Anuncio"}" data-pin-nopin="true">`;
         } else {
           mediaBox.innerHTML = "";
         }
@@ -1388,7 +1442,7 @@
       async function loadPublicidadWeb() {
         try {
           const res = await fetch(
-            `${RENDER_BASE_URL}/api/publicidad-web/?t=${Date.now()}`,
+            `${RENDER_BASE_URL}/api/novedades-web/?t=${Date.now()}`,
             { cache: "no-store" }
           );
           if (!res.ok) return;
@@ -1398,7 +1452,7 @@
             : [];
           if (!items.length) return;
 
-          // 1. Franja superior debajo del menú
+          // 1. Franja superior debajo del menú (diseño horizontal)
           const franjaItems = items.filter((p) => p.mostrar_en_franja);
           const strip = document.getElementById("shc-pub-strip");
           const stripInner = document.getElementById("shc-pub-strip-inner");
@@ -1407,11 +1461,12 @@
             stripInner.innerHTML = franjaItems
               .map((p, idx) => {
                 let mediaHtml = "";
-                if (p.tipo_media === "video" && p.video_url) {
+                const esVideo = p.tipo_media === "video" && p.video_url;
+                if (esVideo) {
                   const ytId = getYouTubeId(p.video_url);
                   if (ytId) {
                     mediaHtml = `
-                      <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${p.titulo}">
+                      <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${p.titulo}" data-pin-nopin="true">
                       <span class="shc-pub-play-badge">&#9654;</span>
                     `;
                   } else {
@@ -1421,18 +1476,25 @@
                     `;
                   }
                 } else if (p.imagen) {
-                  mediaHtml = `<img src="${p.imagen}" alt="${p.titulo}">`;
+                  mediaHtml = `<img src="${p.imagen}" alt="${p.titulo}" data-pin-nopin="true">`;
                 } else {
-                  mediaHtml = `<span style="color:#38bdf8;font-size:12px;font-weight:700;padding:8px;text-align:center;">${p.titulo}</span>`;
+                  mediaHtml = `<span style="color:#38bdf8;font-size:18px;font-weight:800;">★</span>`;
                 }
+
+                const vigencia =
+                  p.fecha_inicio && p.fecha_fin
+                    ? `Vigente hasta ${p.fecha_fin}`
+                    : "Disponible ahora";
 
                 return `
                   <div class="shc-pub-tile" onclick="abrirPublicidadDesdeFranja(${idx})">
                     <div class="shc-pub-tile-media">${mediaHtml}</div>
                     <div class="shc-pub-tile-body">
+                      <span class="shc-pub-tile-badge">${esVideo ? "VIDEO DESTACADO" : "ANUNCIO ACTIVO"}</span>
                       <span class="shc-pub-tile-title">${p.titulo}</span>
-                      <span class="shc-pub-tile-cta">${p.texto_boton || "Ver más"} →</span>
+                      <span class="shc-pub-tile-dates">${vigencia}</span>
                     </div>
+                    <span class="shc-pub-tile-cta">${p.texto_boton || "Ver más"} &rarr;</span>
                   </div>
                 `;
               })
@@ -1643,7 +1705,7 @@
               <div class="carousel-card">
                 ${
                   s.imagen
-                    ? `<img src="${s.imagen}" alt="${s.titulo}">`
+                    ? `<img src="${s.imagen}" alt="${s.titulo}" data-pin-nopin="true">`
                     : `<div style="height:190px; border-radius:12px; background:linear-gradient(135deg, rgba(14,165,233,0.18), rgba(16,185,129,0.16)); border:1px solid rgba(56,189,248,0.25); display:flex; align-items:center; justify-content:center; padding:18px; text-align:center;">
                         <span style="color:#38BDF8; font-weight:800; font-size:13px; letter-spacing:0.04em;">${s.etiqueta}</span>
                       </div>`
@@ -1731,7 +1793,7 @@
               <div class="cliente-logo-box">
                 ${
                   c.logo
-                    ? `<img src="${c.logo}" alt="${c.nombre}">`
+                    ? `<img src="${c.logo}" alt="${c.nombre}" data-pin-nopin="true">`
                     : `<span style="font-size:12px; color:#94a3b8; font-weight:600;">${c.nombre}</span>`
                 }
               </div>
@@ -1861,7 +1923,7 @@
                   ? a.html
                   : `
                   <div style="background:#111C33; border:1px solid rgba(14,165,233,0.4); border-radius:20px; padding:24px; display:flex; gap:22px; align-items:center; flex-wrap:wrap;">
-                    ${a.imagen_url ? `<img src="${a.imagen_url}" alt="${a.titulo}" style="width:280px; max-width:100%; height:150px; object-fit:cover; border-radius:12px;">` : ""}
+                    ${a.imagen_url ? `<img src="${a.imagen_url}" alt="${a.titulo}" data-pin-nopin="true" style="width:280px; max-width:100%; height:150px; object-fit:cover; border-radius:12px;">` : ""}
                     <div style="flex:1; min-width:240px;">
                       <span style="font-size:11.5px; color:#38BDF8; font-weight:800;">ESPACIO PATROCINADO</span>
                       <h3 style="font-size:20px; margin:4px 0 8px; color:#FFFFFF;">${a.titulo}</h3>
@@ -1881,7 +1943,7 @@
                   ? a.html
                   : `
                   <article class="project-card">
-                    ${a.imagen_url ? `<img src="${a.imagen_url}" alt="${a.titulo}" style="width:100%; height:150px; object-fit:cover; border-radius:12px;">` : ""}
+                    ${a.imagen_url ? `<img src="${a.imagen_url}" alt="${a.titulo}" data-pin-nopin="true" style="width:100%; height:150px; object-fit:cover; border-radius:12px;">` : ""}
                     <span style="font-size:11.5px; color:#6EE7B7; font-weight:800;">ALIADO VERIFICADO</span>
                     <h3 style="font-size:17px;">${a.titulo}</h3>
                     <p style="font-size:14px; color:#E2E8F0; flex:1;">${a.texto}</p>
