@@ -549,6 +549,7 @@ class ConfiguracionPagos(models.Model):
     pago_movil_banco = models.CharField(max_length=100, blank=True, default="")
     pago_movil_cedula = models.CharField(max_length=40, blank=True, default="")
     pago_movil_telefono = models.CharField(max_length=40, blank=True, default="")
+    pago_movil_qr_base64 = models.TextField(blank=True, default="")
     tasa_bs_usd = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     whatsapp_admin = models.CharField(max_length=30, blank=True, default="")
     actualizado_en = models.DateTimeField(auto_now=True)

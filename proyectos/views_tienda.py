@@ -147,6 +147,9 @@ def tienda_admin_view(request):
             config.pago_movil_banco = request.POST.get("pago_movil_banco", "").strip()
             config.pago_movil_cedula = request.POST.get("pago_movil_cedula", "").strip()
             config.pago_movil_telefono = request.POST.get("pago_movil_telefono", "").strip()
+            qr_pm = _archivo_a_base64(request.FILES.get("pago_movil_qr"))
+            if qr_pm:
+                config.pago_movil_qr_base64 = qr_pm
             config.whatsapp_admin = request.POST.get("whatsapp_admin", "").strip()
             try:
                 config.tasa_bs_usd = Decimal(request.POST.get("tasa_bs_usd", "0") or "0")

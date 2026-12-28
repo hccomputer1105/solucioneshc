@@ -26,6 +26,16 @@
     .btn { width: 100%; margin-top: 16px; padding: 11px 16px; border: none; border-radius: 9px; background: #0284c7; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn:hover { background: #0369a1; }
     .err { padding: 10px 12px; border-radius: 8px; background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; font-size: 13px; margin-bottom: 12px; }
+  
+    .qr-thumb { width: 150px; border-radius: 8px; margin-top: 8px; cursor: zoom-in; display: block; border: 1px solid rgba(255,255,255,0.16); transition: transform .15s ease; }
+    .qr-thumb:hover { transform: scale(1.03); }
+    .qr-hint { font-size: 11px; color: #94a3b8; margin-top: 4px; display: block; }
+    .qr-modal { position: fixed; inset: 0; background: rgba(2,6,23,0.88); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+    .qr-modal.open { display: flex; }
+    .qr-modal-content { background: #0f172a; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 16px; max-width: 92vw; max-height: 92vh; text-align: center; position: relative; }
+    .qr-modal-content img { max-width: 82vw; max-height: 76vh; border-radius: 10px; background: #fff; padding: 8px; object-fit: contain; display: block; margin: 0 auto; }
+    .qr-modal-title { font-size: 14px; font-weight: 700; color: #f8fafc; margin-bottom: 10px; }
+    .qr-modal-close { margin-top: 12px; padding: 8px 16px; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; background: #1e293b; color: #f8fafc; font-size: 13px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -60,7 +70,7 @@
           {% if config.binance_id %}Pay ID: <code>{{ config.binance_id }}</code><br>{% endif %}
           {% if config.binance_correo %}Correo: {{ config.binance_correo }}<br>{% endif %}
           {% if config.binance_qr_base64 %}
-            <img src="{{ config.binance_qr_base64 }}" alt="QR Binance" style="width:140px; border-radius:8px; margin-top:8px;">
+            <img class="qr-thumb" src="{{ config.binance_qr_base64 }}" alt="QR Binance" onclick="abrirQR(this.src, 'QR Binance Pay')"><span class="qr-hint">Haz clic en el QR para ampliarlo</span>
           {% endif %}
           {% if not config.binance_id and not config.binance_correo %}Configurar desde el panel Admin.{% endif %}
         </div>
@@ -77,6 +87,10 @@
           {% if config.pago_movil_banco %}Banco: {{ config.pago_movil_banco }}<br>{% endif %}
           {% if config.pago_movil_cedula %}Cédula/RIF: {{ config.pago_movil_cedula }}<br>{% endif %}
           {% if config.pago_movil_telefono %}Teléfono: {{ config.pago_movil_telefono }}{% endif %}
+          {% if config.pago_movil_qr_base64 %}
+            <img class="qr-thumb" src="{{ config.pago_movil_qr_base64 }}" alt="QR Pago Movil" onclick="abrirQR(this.src, 'QR Pago Movil')">
+            <span class="qr-hint">Haz clic en el QR para ampliarlo</span>
+          {% endif %}
           {% if not config.pago_movil_banco and not config.pago_movil_telefono %}Configurar desde el panel Admin.{% endif %}
         </div>
       </div>
@@ -126,5 +140,29 @@
       </div>
     </div>
   </div>
+
+  <div id="qrModal" class="qr-modal" onclick="cerrarQRSifondo(event)">
+    <div class="qr-modal-content">
+      <div id="qrModalTitle" class="qr-modal-title">QR</div>
+      <img id="qrModalImg" src="" alt="QR ampliado">
+      <button type="button" class="qr-modal-close" onclick="cerrarQR()">Cerrar</button>
+    </div>
+  </div>
+  <script>
+    function abrirQR(src, titulo) {
+      document.getElementById("qrModalImg").src = src;
+      document.getElementById("qrModalTitle").textContent = titulo || "QR";
+      document.getElementById("qrModal").classList.add("open");
+    }
+    function cerrarQR() {
+      document.getElementById("qrModal").classList.remove("open");
+    }
+    function cerrarQRSifondo(e) {
+      if (e.target.id === "qrModal") cerrarQR();
+    }
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") cerrarQR();
+    });
+  </script>
 </body>
 </html>
