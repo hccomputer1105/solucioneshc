@@ -304,6 +304,23 @@ def admin_gestionar_tarjeta(request, user_id):
             tarjeta.fecha_vencimiento = datetime.strptime(fecha_str, "%Y-%m-%d").date()
 
         tarjeta.slug = slugify(request.POST.get("slug") or cliente.username)
+
+        try:
+
+
+            raw_p = request.POST.get('precio_usd', '').strip().replace(',', '.')
+
+
+            if raw_p != '':
+
+
+                tarjeta.precio_usd = float(raw_p)
+
+
+        except ValueError:
+
+
+            pass
         tarjeta.plantilla = request.POST.get("plantilla", "cyber_dark")
         tarjeta.nombre_completo = request.POST.get("nombre_completo", "").strip()
         tarjeta.cargo = request.POST.get("cargo", "").strip()
