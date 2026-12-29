@@ -102,7 +102,8 @@
           {% if t.fecha_vencimiento %}
           <p style="margin:6px 0 10px; font-size:13px; color:#cbd5e1;">
             Vencimiento: <strong style="color:#f8fafc;">{{ t.fecha_vencimiento|date:"d/m/Y" }}</strong>
-            {% if t.dias_restantes is not None %}
+            {% if t.dias_restantes
+            {% if tarjeta.precio_usd and tarjeta.precio_usd > 0 %}<span style="margin-left:10px; padding:3px 10px; border-radius:999px; background:rgba(14,165,233,0.16); border:1px solid rgba(56,189,248,0.38); color:#7dd3fc; font-size:12px; font-weight:700; display:inline-block;">Monto a pagar: ${{ tarjeta.precio_usd|floatformat:2 }} USD</span>{% endif %} is not None %}
               ? <strong style="color:{% if t.dias_restantes <= 5 %}#fca5a5{% else %}#6ee7b7{% endif %};">{{ t.dias_restantes }} días restantes</strong>
             {% elif dias_restantes is not None %}
               ? <strong style="color:{% if dias_restantes <= 5 %}#fca5a5{% else %}#6ee7b7{% endif %};">{{ dias_restantes }} días restantes</strong>
