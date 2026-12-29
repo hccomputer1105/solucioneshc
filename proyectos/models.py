@@ -667,3 +667,15 @@ class PublicidadWeb(models.Model):
 
     def __str__(self):
         return f"{self.titulo} ({self.fecha_inicio} -> {self.fecha_fin})"
+
+
+# --- CODIGOS TEMPORALES DE RECUPERACION DE CLAVE ---
+class CodigoRecuperacion(models.Model):
+    usuario = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='codigos_recuperacion')
+    codigo = models.CharField(max_length=20, unique=True)
+    usado = models.BooleanField(default=False)
+    expira_en = models.DateTimeField()
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.usuario.username} - {self.codigo}"

@@ -1,3 +1,4 @@
+from . import views_recuperar_clave
 from . import views_pagos_tarjeta
 from . import views_registro_tarjeta
 from . import views_publicidad_web
@@ -63,4 +64,9 @@ urlpatterns += [
 urlpatterns += [
     path('mi-tarjeta/pagar/', views_pagos_tarjeta.notificar_pago_tarjeta_view, name='notificar_pago_tarjeta'),
     path('pagos-tarjetas-admin/', views_pagos_tarjeta.pagos_tarjetas_admin_view, name='pagos_tarjetas_admin'),
+]
+
+urlpatterns += [
+    path('recuperar-clave/', views_recuperar_clave.recuperar_clave_view, name='recuperar_clave'),
+    path('admin-codigo-clave/<int:user_id>/', views_recuperar_clave.admin_generar_codigo_clave_view, name='admin_codigo_clave'),
 ]
