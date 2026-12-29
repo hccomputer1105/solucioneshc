@@ -166,8 +166,8 @@ MAILERS = {
     "default": {
         "BACKEND": os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend"),
         "OPTIONS": {
-            "host": os.environ.get("EMAIL_HOST", "mail.solucioneshc.com"),
-            "port": int(os.environ.get("EMAIL_PORT", "465")),
+            "host": os.environ.get("EMAIL_HOST") or os.environ.get("SMTP_HOST", "mail.solucioneshc.com"),
+            "port": int(os.environ.get("EMAIL_PORT") or os.environ.get("SMTP_PORT", "465")),
             "use_ssl": os.environ.get("EMAIL_USE_SSL", "True").lower() == "true",
             "use_tls": os.environ.get("EMAIL_USE_TLS", "False").lower() == "true",
             "username": os.environ.get("EMAIL_HOST_USER", "compras@solucioneshc.com"),
