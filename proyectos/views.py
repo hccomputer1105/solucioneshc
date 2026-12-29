@@ -314,7 +314,15 @@ def admin_gestionar_tarjeta(request, user_id):
             if raw_p != '':
 
 
-                tarjeta.precio_usd = float(raw_p)
+                from decimal import Decimal
+
+
+
+                tarjeta.precio_usd = Decimal(raw_p)
+
+
+
+                tarjeta.save()
 
 
         except ValueError:
