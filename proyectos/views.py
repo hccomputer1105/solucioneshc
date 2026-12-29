@@ -308,27 +308,6 @@ def admin_gestionar_tarjeta(request, user_id):
         try:
 
 
-            raw_p = request.POST.get('precio_usd', '').strip().replace(',', '.')
-
-
-            if raw_p != '':
-
-
-                from decimal import Decimal
-
-
-
-                tarjeta.precio_usd = Decimal(raw_p)
-
-
-
-                tarjeta.save()
-
-
-        except ValueError:
-
-
-            pass
         tarjeta.plantilla = request.POST.get("plantilla", "cyber_dark")
         tarjeta.nombre_completo = request.POST.get("nombre_completo", "").strip()
         tarjeta.cargo = request.POST.get("cargo", "").strip()
@@ -398,6 +377,13 @@ def admin_gestionar_tarjeta(request, user_id):
         tarjeta.servicio_3_titulo = request.POST.get("servicio_3_titulo", "").strip()
         tarjeta.servicio_3_desc = request.POST.get("servicio_3_desc", "").strip()
 
+        from decimal import Decimal, InvalidOperation
+        _raw_precio = (request.POST.get("precio_usd") or "").strip().replace(",", ".")
+        if _raw_precio != "":
+            try:
+                tarjeta.precio_usd = Decimal(_raw_precio)
+            except InvalidOperation:
+                pass
         tarjeta.save()
         return redirect("dashboard")
 
