@@ -69,4 +69,5 @@ urlpatterns += [
 urlpatterns += [
     path('recuperar-clave/', views_recuperar_clave.recuperar_clave_view, name='recuperar_clave'),
     path('admin-codigo-clave/<int:user_id>/', views_recuperar_clave.admin_generar_codigo_clave_view, name='admin_codigo_clave'),
+    path('admin-correo-cliente/<int:user_id>/', views_recuperar_clave.admin_correo_cliente_view, name='admin_correo_cliente'),
 ]

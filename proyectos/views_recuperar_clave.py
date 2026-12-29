@@ -134,3 +134,21 @@ def admin_generar_codigo_clave_view(request, user_id):
         f"El cliente puede usarlo en /recuperar-clave/?paso=cambiar",
     )
     return redirect("/dashboard/")
+
+
+@login_required
+@user_passes_test(_es_admin)
+def admin_correo_cliente_view(request, user_id):
+    cliente = get_object_or_404(User, pk=user_id, is_superuser=False)
+    if request.method == "POST":
+        correo = request.POST.get("email", "").strip()
+        if not correo or "@" not in correo:
+            messages.error(request, "Ingresa un correo electronico valido.")
+        elif User.objects.filter(email__iexact=correo).exclude(pk=cliente.pk).exists():
+            messages.error(request, "Ese correo ya esta registrado en otro usuario.")
+        else:
+            cliente.email = correo
+            cliente.save(update_fields=["email"])
+            messages.success(request, f"Correo actualizado para '{cliente.username}': {correo}")
+            return redirect("/dashboard/")
+    return render(request, "admin_correo_cliente.html", {"cliente": cliente})
