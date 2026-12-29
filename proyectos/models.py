@@ -41,6 +41,8 @@ def generar_codigo_tarjeta():
 
 
 class TarjetaDigital(models.Model):
+    precio_usd = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
     PLANTILLAS = [
         ('cyber_dark', '1. Cyber-Executive (Oscuro & Cian)'),
         ('corp_light', '2. Corporativo Ejecutivo (Blanco & Azul Marino)'),
