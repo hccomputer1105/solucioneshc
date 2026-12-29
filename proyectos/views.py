@@ -305,9 +305,6 @@ def admin_gestionar_tarjeta(request, user_id):
 
         tarjeta.slug = slugify(request.POST.get("slug") or cliente.username)
 
-        try:
-
-
         tarjeta.plantilla = request.POST.get("plantilla", "cyber_dark")
         tarjeta.nombre_completo = request.POST.get("nombre_completo", "").strip()
         tarjeta.cargo = request.POST.get("cargo", "").strip()
