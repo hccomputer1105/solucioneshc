@@ -584,7 +584,20 @@
               "
             >
               <span>{{ c.username }}</span>
-              <div style="display: flex; gap: 6px">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
+                <a
+                  href="/admin-correo-cliente/{{ c.id }}/"
+                  class="btn btn-ghost"
+                  style="padding: 5px 9px; font-size: 11px; color: #7dd3fc; border-color: rgba(56,189,248,0.45)"
+                  >Correo</a
+                >
+                <a
+                  href="/admin-codigo-clave/{{ c.id }}/"
+                  class="btn btn-ghost"
+                  style="padding: 5px 9px; font-size: 11px; color: #fde68a; border-color: rgba(253,230,138,0.4)"
+                  onclick="return confirm('Generar codigo temporal de 24h para {{ c.username }}?');"
+                  >Clave</a
+                >
                 <a
                   href="{% url 'admin_gestionar_tarjeta' c.id %}"
                   class="btn btn-ghost"
