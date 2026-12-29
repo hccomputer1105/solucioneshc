@@ -1,0 +1,42 @@
+﻿<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C&oacute;digo Temporal | Admin</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      body { min-height: 100vh; background: #060d1a; color: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 20px; }
+      .box { width: 100%; max-width: 420px; background: #0f172a; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 26px 24px; text-align: center; }
+      .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #6ee7b7; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.35); margin-bottom: 12px; }
+      h1 { font-size: 19px; margin-bottom: 6px; }
+      h1 span { color: #38bdf8; }
+      p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px; }
+      .code-box { background: #081122; border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 16px; font-size: 26px; font-weight: 800; letter-spacing: 0.08em; color: #38bdf8; margin-bottom: 16px; user-select: all; }
+      .btn { display: block; width: 100%; padding: 11px; border: none; border-radius: 10px; background: #0ea5e9; color: #04101e; font-size: 14px; font-weight: 800; cursor: pointer; text-decoration: none; margin-bottom: 10px; }
+      .btn-copy { background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #6ee7b7; }
+      .back { display: inline-block; margin-top: 6px; font-size: 12.5px; color: #94a3b8; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <main class="box">
+      <span class="badge">V&Aacute;LIDO 24 HORAS &middot; UN SOLO USO</span>
+      <h1>C&oacute;digo para <span>{{ cliente.username }}</span></h1>
+      <p>Env&iacute;ale este c&oacute;digo al cliente para que cambie su contrase&ntilde;a en <strong>/recuperar-clave/?paso=cambiar</strong></p>
+      <div class="code-box" id="tmpCode">{{ codigo }}</div>
+      <button type="button" class="btn btn-copy" onclick="copiarCodigo()">Copiar c&oacute;digo</button>
+      <a class="btn" href="/dashboard/">&larr; Volver al Admin</a>
+      <a class="back" href="/admin-correo-cliente/{{ cliente.id }}/">Editar correo de este cliente</a>
+    </main>
+    <script>
+      function copiarCodigo() {
+        const txt = document.getElementById("tmpCode").innerText.trim();
+        navigator.clipboard.writeText(txt).then(() => {
+          const btn = document.querySelector(".btn-copy");
+          btn.textContent = "C\u00f3digo copiado";
+          setTimeout(() => { btn.textContent = "Copiar c\u00f3digo"; }, 2000);
+        });
+      }
+    </script>
+  </body>
+</html>

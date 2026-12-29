@@ -128,12 +128,11 @@ def recuperar_clave_view(request):
 def admin_generar_codigo_clave_view(request, user_id):
     cliente = get_object_or_404(User, pk=user_id, is_superuser=False)
     obj = _crear_codigo_temporal(cliente)
-    messages.success(
+    return render(
         request,
-        f"Codigo temporal para '{cliente.username}': {obj.codigo} (valido por 24 horas, un solo uso). "
-        f"El cliente puede usarlo en /recuperar-clave/?paso=cambiar",
+        "admin_codigo_clave.html",
+        {"cliente": cliente, "codigo": obj.codigo},
     )
-    return redirect("/dashboard/")
 
 
 @login_required
