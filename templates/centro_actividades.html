@@ -83,6 +83,15 @@
     .cal-item { background: #1e293b; border-left: 3px solid var(--cyan); border-radius: 4px; padding: 3px 5px; margin-top: 4px; font-size: 10.5px; cursor: pointer; }
 
     /* MODAL ESTILO TARJETA AUDITTECH */
+    .proy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .proy-card { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--cyan); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .proy-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .proy-status { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: rgba(56,189,248,0.16); color: #7dd3fc; white-space: nowrap; }
+    .proy-culminado { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .proy-aprobado { background: rgba(99,102,241,0.24); color: #c7d2fe; }
+    .proy-pre_aprobado { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .proy-pausado, .proy-no_culminado { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .proy-group { font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 8px; }
     .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.84); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal-bg.open { display: flex; }
     .modal { background: #0b1324; border: 1px solid rgba(99,102,241,0.45); border-radius: 14px; width: 100%; max-width: 780px; max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
@@ -124,6 +133,7 @@
           <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}{% if c.is_staff %} (Admin){% endif %}</option>
         {% endfor %}
       </select>
+      <button type="button" class="btn btn-dark" onclick="abrirModalProyecto()">+ Nuevo Proyecto</button>
       <button type="button" class="btn btn-indigo" onclick="abrirModalNueva()">+ Nueva Actividad</button>
       <button type="button" class="btn btn-red" onclick="window.print()">Informe PDF por Estatus</button>
       <button type="button" class="btn btn-dark" onclick="window.print()">Imprimir Vista</button>
@@ -146,9 +156,15 @@
       <button type="button" class="tab active" onclick="setVista('kanban', this)">Kanban</button>
       <button type="button" class="tab" onclick="setVista('tabla', this)">Tabla / Lista</button>
       <button type="button" class="tab" onclick="setVista('calendario', this)">Calendario</button>
+      <button type="button" class="tab" onclick="setVista('proyectos', this)">Proyectos (&Iacute;ndice)</button>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <input type="search" id="f-q" placeholder="Buscar código, título o cliente..." oninput="renderTodo()" />
+      <select id="f-proy" onchange="renderTodo()">
+        <option value="">Todos los proyectos</option>
+        <option value="__none__">Sin proyecto (sueltas)</option>
+        {% for p in iniciativas %}<option value="{{ p.pk }}">{{ p.nombre }}</option>{% endfor %}
+      </select>
       <select id="f-tipo" onchange="renderTodo()">
         <option value="">Todos los tipos</option>
         <option value="REQ">REQ</option><option value="SOP">SOP</option><option value="AUD">AUD</option><option value="PRY">PRY</option><option value="MNT">MNT</option>
@@ -177,6 +193,7 @@
   <div id="vista-kanban" class="kanban"></div>
   <div id="vista-tabla" style="display:none; overflow-x:auto;"></div>
   <div id="vista-calendario" style="display:none;"></div>
+  <div id="vista-proyectos" style="display:none;"></div>
 
   <!-- MODAL ESTILO TARJETA DE ACTIVIDAD -->
   <div class="modal-bg no-print" id="modal-bg" onclick="if(event.target.id==='modal-bg') cerrarModal();">
@@ -240,6 +257,13 @@
         </div>
 
         <div class="grid2">
+          <div class="field">
+            <label>Proyecto / Carpeta (Opcional)</label>
+            <select name="proyecto_id" id="m-proy">
+              <option value="">-- Sin proyecto (actividad suelta) --</option>
+              {% for p in iniciativas %}<option value="{{ p.pk }}">{{ p.nombre }} ({{ p.cliente.username }})</option>{% endfor %}
+            </select>
+          </div>
           <div class="field">
             <label>Etiqueta / Categor&iacute;a</label>
             <input type="text" name="etiqueta" id="m-etiq" value="General" placeholder="Ej: CCTV, Red, Servidores" />
@@ -388,8 +412,68 @@
     </form>
   </div>
 
+
+  <!-- MODAL PROYECTO / INICIATIVA (NIVEL 1 NOTION) -->
+  <div class="modal-bg no-print" id="modal-proy-bg" onclick="if(event.target.id==='modal-proy-bg') cerrarModalProyecto();">
+    <form class="modal" style="max-width:520px;" id="form-proy" method="POST" action="{% url 'crear_iniciativa_proyecto' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+      <div class="modal-head">
+        <div>
+          <small>&Iacute;NDICE DE PROYECTOS</small>
+          <h2 id="mp-titulo">Nuevo Proyecto</h2>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="cerrarModalProyecto()">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Nombre del Proyecto *</label>
+          <input type="text" name="nombre" id="mp-nombre" required placeholder="Ej: Software de Auditor&iacute;a, Casa Madre..." />
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>Cliente / Interno (Admin) *</label>
+            <select name="cliente_id" id="mp-cliente" required>
+              {% for c in clientes %}
+                <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}{% if c.is_staff %} (Admin){% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Estatus General</label>
+            <select name="estado_general" id="mp-estado">
+              <option value="pre_aprobado">Pre-aprobado</option>
+              <option value="aprobado">Aprobado</option>
+              <option value="en_proceso" selected>En Proceso</option>
+              <option value="pausado">Pausado</option>
+              <option value="no_culminado">No Culminado</option>
+              <option value="culminado">Culminado</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Color identificador</label>
+          <input type="color" name="color" id="mp-color" value="#0ea5e9" style="height:36px; padding:3px;" />
+        </div>
+        <div class="field">
+          <label>Resumen / Alcance</label>
+          <textarea name="descripcion" id="mp-desc" rows="2" placeholder="Objetivo o notas generales del proyecto..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a id="mp-del" href="#" class="btn btn-red-soft" style="display:none;" onclick="return confirm('?Eliminar este proyecto? Sus tareas quedar?n sin carpeta.')">Eliminar</a>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn btn-outline" onclick="cerrarModalProyecto()">Cancelar</button>
+          <button type="submit" class="btn btn-cyan">Guardar Proyecto</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <script>
     const DATA = {{ actividades_json|safe }};
+    const PROYECTOS = {{ iniciativas_json|safe }};
+    const URL_CREAR_PROY = "{% url 'crear_iniciativa_proyecto' %}";
     const USUARIO = "{{ usuario_actual }}";
     const CSRF = "{{ csrf_token }}";
     const URL_CREAR = "{% url 'crear_actividad_cliente' %}";
@@ -505,6 +589,7 @@
       document.getElementById("vista-kanban").style.display = v === "kanban" ? "grid" : "none";
       document.getElementById("vista-tabla").style.display = v === "tabla" ? "block" : "none";
       document.getElementById("vista-calendario").style.display = v === "calendario" ? "block" : "none";
+      document.getElementById("vista-proyectos").style.display = v === "proyectos" ? "block" : "none";
       renderTodo();
     }
 
@@ -517,11 +602,14 @@
 
     function filtrar() {
       const q = (document.getElementById("f-q").value || "").toLowerCase();
+      const proy = document.getElementById("f-proy").value;
       const tipo = document.getElementById("f-tipo").value;
       const etiq = document.getElementById("f-etiq").value;
       const prio = document.getElementById("f-prio").value;
       return DATA.filter(a => {
         if (q && !(`${a.codigo} ${a.titulo} ${a.cliente} ${a.proveedor}`.toLowerCase().includes(q))) return false;
+        if (proy === "__none__" && a.proyecto_id) return false;
+        if (proy && proy !== "__none__" && String(a.proyecto_id) !== String(proy)) return false;
         if (tipo && a.tipo !== tipo) return false;
         if (etiq && a.etiqueta !== etiq) return false;
         if (prio && a.prioridad !== prio) return false;
@@ -588,27 +676,123 @@
       if (res.ok) { act.estado = nuevoEstado; renderTodo(); }
     }
 
+    async function cambiarEstadoRapido(id, nuevoEstado, ev) {
+      ev.stopPropagation();
+      const act = DATA.find(x => x.id === id);
+      if (!act) return;
+      const res = await fetch(`/centro-actividades/mover/${id}/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
+        body: JSON.stringify({ estado: nuevoEstado })
+      });
+      if (res.ok) { act.estado = nuevoEstado; renderTodo(); }
+    }
+
     function renderTabla(items) {
       document.getElementById("vista-tabla").innerHTML = `
         <table>
-          <thead><tr><th>Código</th><th>Cliente</th><th>Título</th><th>Estado</th><th>Prioridad</th><th>Etiqueta</th><th>Proveedor</th><th>Límite</th><th>USD</th></tr></thead>
+          <thead><tr><th>C&oacute;digo</th><th>Proyecto</th><th>Tema / Actividad</th><th>Pendientes</th><th>Estatus</th><th>Prioridad</th><th>L&iacute;mite</th><th>USD</th></tr></thead>
           <tbody>
-            ${items.map(a => `
+            ${items.map(a => {
+              const pend = a.checklist_total ? `${a.checklist_done}/${a.checklist_total} tareas` : (a.descripcion ? a.descripcion.slice(0, 65) : "-");
+              return `
               <tr style="cursor:pointer;" onclick="abrirModalEditar(${a.id})">
                 <td><span class="code">${a.codigo}</span></td>
-                <td>${a.cliente}</td>
-                <td><strong>${a.titulo}</strong></td>
-                <td>${a.estado}</td>
+                <td>${a.proyecto_nombre ? `<span class="tag">${a.proyecto_nombre}</span>` : `<span style="color:#64748b;">Suelta</span>`}</td>
+                <td><strong>${a.titulo}</strong><div style="font-size:10.5px;color:#94a3b8;">${a.cliente}</div></td>
+                <td style="font-size:11.5px;color:#cbd5e1;max-width:220px;">${pend}</td>
+                <td onclick="event.stopPropagation();">
+                  <select style="padding:4px 6px;font-size:11px;width:auto;" onchange="cambiarEstadoRapido(${a.id}, this.value, event)">
+                    <option value="pendiente" ${a.estado==='pendiente'?'selected':''}>Pendiente</option>
+                    <option value="en_proceso" ${a.estado==='en_proceso'?'selected':''}>En Proceso</option>
+                    <option value="en_revision" ${a.estado==='en_revision'?'selected':''}>En Revisi&oacute;n</option>
+                    <option value="bloqueado" ${a.estado==='bloqueado'?'selected':''}>Bloqueado</option>
+                    <option value="completado" ${a.estado==='completado'?'selected':''}>Completado</option>
+                  </select>
+                </td>
                 <td><span class="prio prio-${a.prioridad}">${a.prioridad}</span></td>
-                <td><span class="tag">${a.etiqueta}</span></td>
-                <td>${a.proveedor || "-"}</td>
                 <td style="color:${a.vencida ? '#f87171' : '#cbd5e1'}">${a.fecha_limite || "-"}</td>
                 <td>$${Number(a.presupuesto_usd || 0).toFixed(2)}</td>
-              </tr>
-            `).join("")}
+              </tr>`;
+            }).join("")}
           </tbody>
         </table>
       `;
+    }
+
+    const LABELS_EST = {
+      pre_aprobado: "Pre-aprobado", aprobado: "Aprobado", en_proceso: "En Proceso",
+      pausado: "Pausado", no_culminado: "No Culminado", culminado: "Culminado"
+    };
+
+    function verTareasDeProyecto(pid) {
+      document.getElementById("f-proy").value = String(pid);
+      const tabTabla = Array.from(document.querySelectorAll(".tab")).find(t => t.textContent.includes("Tabla"));
+      setVista("tabla", tabTabla || document.querySelector(".tab"));
+    }
+
+    function renderProyectos() {
+      const root = document.getElementById("vista-proyectos");
+      if (!PROYECTOS.length) {
+        root.innerHTML = `<div class="proy-card" style="text-align:center;color:#94a3b8;">A&uacute;n no has creado proyectos. Pulsa <strong>+ Nuevo Proyecto</strong> para organizar tus iniciativas como en Notion.</div>`;
+        return;
+      }
+      const internos = PROYECTOS.filter(p => p.cliente_is_staff);
+      const externos = PROYECTOS.filter(p => !p.cliente_is_staff);
+      const pintarGrupo = (titulo, lista) => {
+        if (!lista.length) return "";
+        return `<div class="proy-group">${titulo} (${lista.length})</div><div class="proy-grid">` +
+          lista.map(p => {
+            const acts = DATA.filter(a => Number(a.proyecto_id) === Number(p.id));
+            const hechas = acts.filter(a => a.estado === "completado").length;
+            const pct = acts.length ? Math.round((hechas / acts.length) * 100) : 0;
+            return `
+              <div class="proy-card" style="border-top-color:${p.color};">
+                <div class="proy-head">
+                  <div>
+                    <div style="font-size:14px;font-weight:800;color:#fff;">${p.nombre}</div>
+                    <div style="font-size:11px;color:#94a3b8;">${p.cliente}${p.cliente_is_staff ? " (Admin)" : ""}</div>
+                  </div>
+                  <span class="proy-status proy-${p.estado_general}">${LABELS_EST[p.estado_general] || p.estado_general}</span>
+                </div>
+                ${p.descripcion ? `<div style="font-size:12px;color:#cbd5e1;">${p.descripcion}</div>` : ""}
+                <div>
+                  <div class="meta" style="justify-content:space-between;margin-bottom:4px;">
+                    <span>${hechas}/${acts.length} tareas completadas</span><span>${pct}%</span>
+                  </div>
+                  <div class="bar"><div style="width:${pct}%;background:${p.color};"></div></div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:4px;">
+                  <button type="button" class="btn btn-cyan" style="flex:1;justify-content:center;padding:6px 10px;" onclick="verTareasDeProyecto(${p.id})">Ver Tabla / Kanban</button>
+                  <button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="abrirModalProyecto(${p.id})">Editar</button>
+                </div>
+              </div>`;
+          }).join("") + `</div>`;
+      };
+      root.innerHTML = pintarGrupo("Proyectos Propios / Internos (Admin)", internos) + pintarGrupo("Proyectos de Clientes", externos);
+    }
+
+    function abrirModalProyecto(id = null) {
+      const p = id ? PROYECTOS.find(x => x.id === id) : null;
+      document.getElementById("mp-titulo").textContent = p ? `Editar Proyecto` : "Nuevo Proyecto";
+      document.getElementById("form-proy").action = p ? `/centro-actividades/proyecto/guardar/${p.id}/` : URL_CREAR_PROY;
+      document.getElementById("mp-nombre").value = p ? p.nombre : "";
+      if (p) document.getElementById("mp-cliente").value = p.cliente_id;
+      document.getElementById("mp-estado").value = p ? p.estado_general : "en_proceso";
+      document.getElementById("mp-color").value = p ? p.color : "#0ea5e9";
+      document.getElementById("mp-desc").value = p ? p.descripcion : "";
+      const del = document.getElementById("mp-del");
+      if (p) {
+        del.href = `/centro-actividades/proyecto/eliminar/${p.id}/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+        del.style.display = "inline-flex";
+      } else {
+        del.style.display = "none";
+      }
+      document.getElementById("modal-proy-bg").classList.add("open");
+    }
+
+    function cerrarModalProyecto() {
+      document.getElementById("modal-proy-bg").classList.remove("open");
     }
 
     const _hoyInit = new Date();
@@ -709,6 +893,7 @@
       if (vistaActual === "kanban") renderKanban(items);
       if (vistaActual === "tabla") renderTabla(items);
       if (vistaActual === "calendario") renderCalendario(items);
+      if (vistaActual === "proyectos") renderProyectos();
     }
 
     function abrirModalNueva(estado = "pendiente") {
@@ -718,6 +903,7 @@
       document.getElementById("form-act").action = URL_CREAR;
       document.getElementById("tpl-sel").value = "";
       document.getElementById("m-estado").value = estado;
+      document.getElementById("m-proy").value = document.getElementById("f-proy").value !== "__none__" ? document.getElementById("f-proy").value : "";
       document.getElementById("m-titulo").value = "";
       document.getElementById("m-desc").value = "";
       document.getElementById("m-fi").value = "";
@@ -753,6 +939,7 @@
       document.getElementById("m-tipo").value = a.tipo;
       document.getElementById("m-prio").value = a.prioridad;
       document.getElementById("m-etiq").value = a.etiqueta;
+      document.getElementById("m-proy").value = a.proyecto_id || "";
       document.getElementById("m-fi").value = a.fecha_inicio || "";
       document.getElementById("m-fecha").value = a.fecha_limite || "";
       document.getElementById("m-resp").value = a.responsable || "";

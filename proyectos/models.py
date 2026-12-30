@@ -707,6 +707,7 @@ class ActividadCliente(models.Model):
     ]
 
     cliente = models.ForeignKey(User, on_delete=models.CASCADE, related_name="actividades_centro")
+    proyecto = models.ForeignKey("IniciativaProyecto", on_delete=models.SET_NULL, null=True, blank=True, related_name="actividades")
     codigo = models.CharField(max_length=20, blank=True, default="")
     titulo = models.CharField(max_length=180)
     descripcion = models.TextField(blank=True, default="")
@@ -769,3 +770,27 @@ class ActividadCliente(models.Model):
 
     def __str__(self):
         return f"{self.codigo} ? {self.titulo} ({self.cliente.username})"
+
+
+class IniciativaProyecto(models.Model):
+    ESTADOS_PROYECTO = [
+        ("pre_aprobado", "Pre-aprobado"),
+        ("aprobado", "Aprobado"),
+        ("en_proceso", "En Proceso"),
+        ("pausado", "Pausado"),
+        ("no_culminado", "No Culminado"),
+        ("culminado", "Culminado"),
+    ]
+
+    nombre = models.CharField(max_length=160)
+    cliente = models.ForeignKey(User, on_delete=models.CASCADE, related_name="iniciativas_centro")
+    estado_general = models.CharField(max_length=20, choices=ESTADOS_PROYECTO, default="en_proceso")
+    color = models.CharField(max_length=20, default="#0ea5e9")
+    descripcion = models.TextField(blank=True, default="")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-creado", "nombre"]
+
+    def __str__(self):
+        return f"{self.nombre} ({self.cliente.username})"

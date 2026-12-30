@@ -1105,14 +1105,18 @@ def centro_actividades_view(request, cliente_id=None):
     from datetime import date
     from decimal import Decimal, InvalidOperation
     from django.contrib.auth.models import User
-    from .models import ActividadCliente
+    from .models import ActividadCliente, IniciativaProyecto
 
     clientes = User.objects.all().order_by("-is_staff", "username")
     cliente_sel = None
     if cliente_id:
         cliente_sel = get_object_or_404(User, pk=cliente_id)
 
-    qs = ActividadCliente.objects.select_related("cliente").all()
+    qs = ActividadCliente.objects.select_related("cliente", "proyecto").all()
+    iniciativas_qs = IniciativaProyecto.objects.select_related("cliente").all()
+    if cliente_sel:
+        iniciativas_qs = iniciativas_qs.filter(cliente=cliente_sel)
+    iniciativas = list(iniciativas_qs)
     if cliente_sel:
         qs = qs.filter(cliente=cliente_sel)
 
@@ -1135,6 +1139,8 @@ def centro_actividades_view(request, cliente_id=None):
             "id": a.pk,
             "cliente_id": a.cliente_id,
             "cliente": a.cliente.username,
+            "proyecto_id": a.proyecto_id or "",
+            "proyecto_nombre": a.proyecto.nombre if a.proyecto else "",
             "codigo": a.codigo,
             "titulo": a.titulo,
             "descripcion": a.descripcion,
@@ -1169,6 +1175,20 @@ def centro_actividades_view(request, cliente_id=None):
         "cliente_sel": cliente_sel,
         "actividades": actividades,
         "actividades_json": json.dumps(data_json),
+        "iniciativas": iniciativas,
+        "iniciativas_json": json.dumps([
+            {
+                "id": p.pk,
+                "nombre": p.nombre,
+                "cliente_id": p.cliente_id,
+                "cliente": p.cliente.username,
+                "cliente_is_staff": p.cliente.is_staff,
+                "estado_general": p.estado_general,
+                "color": p.color or "#0ea5e9",
+                "descripcion": p.descripcion or "",
+            }
+            for p in iniciativas
+        ]),
         "etiquetas": etiquetas,
         "kpis": {
             "abiertas": abiertas,
@@ -1198,6 +1218,8 @@ def guardar_actividad_cliente(request, pk=None):
         cid = request.POST.get("cliente_id")
         if cid:
             act.cliente = get_object_or_404(User, pk=int(cid))
+        pid = (request.POST.get("proyecto_id") or "").strip()
+        act.proyecto_id = int(pid) if pid.isdigit() else None
         act.titulo = request.POST.get("titulo", "").strip()
         act.descripcion = request.POST.get("descripcion", "").strip()
         act.tipo = request.POST.get("tipo", "REQ").strip() or "REQ"
@@ -1265,3 +1287,34 @@ def eliminar_actividad_cliente(request, pk):
     if request.GET.get("scope") == "cliente":
         return redirect("centro_actividades_cliente", cliente_id=cid)
     return redirect("centro_actividades")
+
+
+def guardar_iniciativa_proyecto(request, pk=None):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    from django.contrib.auth.models import User
+    from .models import IniciativaProyecto
+    if request.method == "POST":
+        ini = get_object_or_404(IniciativaProyecto, pk=pk) if pk else IniciativaProyecto()
+        cid = request.POST.get("cliente_id")
+        if cid:
+            ini.cliente = get_object_or_404(User, pk=int(cid))
+        ini.nombre = request.POST.get("nombre", "").strip()
+        ini.estado_general = request.POST.get("estado_general", "en_proceso").strip() or "en_proceso"
+        ini.color = request.POST.get("color", "#0ea5e9").strip() or "#0ea5e9"
+        ini.descripcion = request.POST.get("descripcion", "").strip()
+        if ini.nombre:
+            ini.save()
+        next_url = request.POST.get("next", "")
+        if next_url:
+            return redirect(next_url)
+    return redirect("centro_actividades")
+
+
+def eliminar_iniciativa_proyecto(request, pk):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    from .models import IniciativaProyecto
+    ini = get_object_or_404(IniciativaProyecto, pk=pk)
+    ini.delete()
+    return redirect(request.GET.get("next") or "centro_actividades")
