@@ -84,7 +84,8 @@ def api_apps_publicas(request):
             "nombre": a.nombre,
             "categoria": a.categoria,
             "descripcion": a.descripcion,
-            "url": a.url,
+            "url": a.url if a.mostrar_url_en_web else "",
+            "mostrar_url_en_web": a.mostrar_url_en_web,
             "imagen_url": a.imagen_url,
             "video_url": a.video_url,
         }
@@ -1058,6 +1059,7 @@ def editar_app_demo(request, pk):
         app_demo.descripcion = request.POST.get("app_descripcion", "").strip()
         app_demo.credenciales_demo = request.POST.get("app_credenciales", "").strip()
         app_demo.visible_en_web = request.POST.get("app_visible") == "on"
+        app_demo.mostrar_url_en_web = request.POST.get("app_mostrar_url") == "on"
         orden_raw = request.POST.get("app_orden", "").strip()
         if orden_raw.isdigit():
             app_demo.orden = max(1, int(orden_raw))
