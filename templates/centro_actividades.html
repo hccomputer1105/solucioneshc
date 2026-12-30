@@ -8,46 +8,49 @@
   <style>
     :root {
       --bg: #060d1a; --card: #0f172a; --card2: #111c33; --border: rgba(255,255,255,0.12);
-      --cyan: #0ea5e9; --cyan2: #38bdf8; --green: #10b981; --red: #ef4444; --amber: #f59e0b; --purple: #a855f7;
+      --cyan: #0ea5e9; --cyan2: #38bdf8; --indigo: #4f46e5; --green: #10b981; --red: #ef4444; --amber: #f59e0b;
       --text: #f8fafc; --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 18px; min-height: 100vh; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-    .topbar h1 { font-size: 20px; font-weight: 800; }
-    .topbar small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+    body { background: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .topbar h1 { font-size: 19px; font-weight: 800; }
+    .topbar small { color: var(--muted); font-size: 11.5px; display: block; margin-top: 2px; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn { border: none; border-radius: 9px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
     .btn-cyan { background: var(--cyan); color: #04101e; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
     .btn-red { background: #dc2626; color: #fff; }
+    .btn-red-soft { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
     .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid var(--border); }
     .btn-outline { background: transparent; color: #cbd5e1; border: 1px solid var(--border); }
-    select, input, textarea { background: #081122; color: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; outline: none; }
+    select, input, textarea { background: #081122; color: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; outline: none; width: 100%; }
     select:focus, input:focus, textarea:focus { border-color: var(--cyan2); }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
-    .kpi label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
+    .kpi label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 800; margin-top: 3px; }
     .kpi.k-red { border-color: rgba(239,68,68,0.4); } .kpi.k-red .val { color: #f87171; }
     .kpi.k-blue { border-color: rgba(56,189,248,0.4); } .kpi.k-blue .val { color: #38bdf8; }
     .kpi.k-green { border-color: rgba(16,185,129,0.4); } .kpi.k-green .val { color: #34d399; }
     .kpi.k-amber { border-color: rgba(245,158,11,0.4); } .kpi.k-amber .val { color: #fbbf24; }
-    .toolbar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .toolbar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .toolbar input, .toolbar select { width: auto; min-width: 130px; }
     .tabs { display: inline-flex; background: #060d1a; border-radius: 9px; padding: 3px; border: 1px solid var(--border); }
     .tab { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .tab.active { background: var(--cyan); color: #04101e; }
-    .quick { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
-    .chip { border: 1px solid var(--border); background: #0f172a; color: #cbd5e1; border-radius: 99px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .chip.active { background: var(--cyan); color: #04101e; border-color: var(--cyan); }
-    .kanban { display: grid; grid-template-columns: repeat(5, minmax(230px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
-    .col { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-height: 400px; display: flex; flex-direction: column; gap: 8px; }
+    .quick { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 11.5px; color: var(--muted); }
+    .chip { border: 1px solid var(--border); background: #0f172a; color: #cbd5e1; border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .kanban { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+    .col { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-height: 360px; display: flex; flex-direction: column; gap: 8px; }
     .col.dragover { border-color: var(--cyan2); background: #0b1a33; }
-    .col-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .col-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
     .task { background: var(--card2); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px; cursor: grab; display: flex; flex-direction: column; gap: 6px; }
     .task:hover { border-color: var(--cyan2); }
     .task-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .code { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: #4f46e5; color: #fff; }
+    .code { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--indigo); color: #fff; }
     .prio { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; text-transform: uppercase; }
     .prio-critica { background: rgba(239,68,68,0.22); color: #fca5a5; }
     .prio-alta { background: rgba(245,158,11,0.22); color: #fcd34d; }
@@ -57,20 +60,37 @@
     .meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 10.5px; color: var(--muted); align-items: center; }
     .tag { background: rgba(168,85,247,0.18); color: #d8b4fe; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
     .prov { background: rgba(14,165,233,0.16); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
-    .bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
-    .bar > div { height: 100%; background: var(--green); }
+    .bar { height: 5px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+    .bar > div { height: 100%; background: var(--indigo); transition: width 0.2s; }
     table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); font-size: 12.5px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #0b1426; font-size: 11px; text-transform: uppercase; color: var(--muted); }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .cal-cell { background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-height: 92px; padding: 6px; font-size: 11px; }
+    .cal-cell { background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-height: 86px; padding: 6px; font-size: 11px; }
     .cal-item { background: #1e293b; border-left: 3px solid var(--cyan); border-radius: 4px; padding: 3px 5px; margin-top: 4px; font-size: 10.5px; cursor: pointer; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+
+    /* MODAL ESTILO TARJETA AUDITTECH */
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.84); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal-bg.open { display: flex; }
-    .modal { background: #0f172a; border: 1px solid rgba(56,189,248,0.35); border-radius: 14px; width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto; padding: 18px; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .modal { background: #0b1324; border: 1px solid rgba(99,102,241,0.45); border-radius: 14px; width: 100%; max-width: 780px; max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
+    .modal-head { background: #060d1a; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .modal-head small { color: #38bdf8; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; display: block; }
+    .modal-head h2 { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot { padding: 12px 18px; background: #060d1a; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .box { background: #111c33; border: 1px solid var(--border); border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .box-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .chk-row { display: flex; align-items: center; gap: 8px; background: #081122; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; }
+    .chk-row input[type=checkbox] { width: auto; }
+    .chk-row span { flex: 1; }
+    .chk-row.done span { text-decoration: line-through; color: var(--muted); }
+    .com-item { background: #081122; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #e2e8f0; }
+    .log-box { background: #081122; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; color: var(--muted); max-height: 110px; overflow-y: auto; }
+    @media (max-width: 680px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
     @media print {
       body { background: #fff; color: #000; padding: 0; }
       .no-print { display: none !important; }
@@ -85,13 +105,13 @@
       <small>Fusión visual Trello + Jira + Notion: vistas Kanban, Tabla y Calendario con códigos, etiquetas, KPIs e informe PDF</small>
     </div>
     <div class="actions no-print">
-      <select onchange="cambiarCliente(this.value)">
+      <select style="width:auto;" onchange="cambiarCliente(this.value)">
         <option value="">Todos los clientes</option>
         {% for c in clientes %}
           <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}</option>
         {% endfor %}
       </select>
-      <button type="button" class="btn btn-cyan" onclick="abrirModalNueva()">+ Nueva Actividad</button>
+      <button type="button" class="btn btn-indigo" onclick="abrirModalNueva()">+ Nueva Actividad</button>
       <button type="button" class="btn btn-red" onclick="window.print()">Informe PDF por Estatus</button>
       <button type="button" class="btn btn-dark" onclick="window.print()">Imprimir Vista</button>
       {% if request.GET.embed != "1" %}
@@ -101,11 +121,11 @@
   </div>
 
   <div class="kpis">
-    <div class="kpi"><label>Abiertas</label><div class="val" id="k-abiertas">{{ kpis.abiertas }}</div></div>
-    <div class="kpi k-red"><label>Vencidas</label><div class="val" id="k-vencidas">{{ kpis.vencidas }}</div></div>
-    <div class="kpi k-blue"><label>Con Proveedor</label><div class="val" id="k-prov">{{ kpis.con_proveedor }}</div></div>
-    <div class="kpi k-green"><label>% Completadas</label><div class="val" id="k-pct">{{ kpis.pct_completadas }}%</div></div>
-    <div class="kpi k-amber"><label>Presupuesto Total</label><div class="val" id="k-pres">${{ kpis.presupuesto_total|floatformat:2 }}</div></div>
+    <div class="kpi"><label>Abiertas</label><div class="val">{{ kpis.abiertas }}</div></div>
+    <div class="kpi k-red"><label>Vencidas</label><div class="val">{{ kpis.vencidas }}</div></div>
+    <div class="kpi k-blue"><label>Con Proveedor</label><div class="val">{{ kpis.con_proveedor }}</div></div>
+    <div class="kpi k-green"><label>% Completadas</label><div class="val">{{ kpis.pct_completadas }}%</div></div>
+    <div class="kpi k-amber"><label>Presupuesto Total</label><div class="val">${{ kpis.presupuesto_total|floatformat:2 }}</div></div>
   </div>
 
   <div class="toolbar no-print">
@@ -145,17 +165,38 @@
   <div id="vista-tabla" style="display:none; overflow-x:auto;"></div>
   <div id="vista-calendario" style="display:none;"></div>
 
-  <!-- MODAL CREAR / EDITAR -->
+  <!-- MODAL ESTILO TARJETA DE ACTIVIDAD -->
   <div class="modal-bg no-print" id="modal-bg" onclick="if(event.target.id==='modal-bg') cerrarModal();">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 id="modal-titulo" style="font-size:17px;">Nueva Actividad</h2>
-        <button type="button" class="btn btn-outline" onclick="cerrarModal()">Cerrar</button>
+    <form class="modal" id="form-act" method="POST" action="{% url 'crear_actividad_cliente' %}" onsubmit="prepararEnvio()">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+      <input type="hidden" name="checklist_texto" id="m-chk-hidden" />
+      <input type="hidden" name="comentarios_texto" id="m-com-hidden" />
+
+      <div class="modal-head">
+        <div>
+          <small id="modal-sub">TARJETA DE ACTIVIDAD</small>
+          <h2 id="modal-titulo">Nueva Actividad</h2>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="cerrarModal()">&#10005;</button>
       </div>
-      <form id="form-act" method="POST" action="{% url 'crear_actividad_cliente' %}">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
-        <div class="grid2">
+
+      <div class="modal-body">
+        <!-- PLANTILLA RÁPIDA -->
+        <div class="box" style="flex-direction:row; align-items:center; gap:10px; flex-wrap:wrap; background:#0d1a33;">
+          <span style="font-size:11px; font-weight:800; color:#cbd5e1; white-space:nowrap;">PLANTILLA R&Aacute;PIDA:</span>
+          <select id="tpl-sel" style="flex:1; min-width:200px;">
+            <option value="">-- Elegir plantilla con checklist --</option>
+            <option value="cctv">Reemplazo / Revisi&oacute;n DVR y CCTV</option>
+            <option value="red">Mantenimiento de Red / Firewall</option>
+            <option value="srv">Auditor&iacute;a de Servidor y Respaldos</option>
+            <option value="sop">Soporte de Usuario / Equipo TI</option>
+          </select>
+          <button type="button" class="btn btn-dark" onclick="aplicarPlantilla()">Aplicar</button>
+        </div>
+
+        <!-- DATOS PRINCIPALES -->
+        <div class="grid3">
           <div class="field">
             <label>Cliente *</label>
             <select name="cliente_id" id="m-cliente" required>
@@ -165,25 +206,11 @@
             </select>
           </div>
           <div class="field">
-            <label>Estado</label>
-            <select name="estado" id="m-estado">
-              <option value="pendiente">Pendiente</option>
-              <option value="en_proceso">En Proceso</option>
-              <option value="en_revision">En Revisión</option>
-              <option value="bloqueado">Bloqueado / Espera</option>
-              <option value="completado">Completado</option>
-            </select>
-          </div>
-          <div class="field" style="grid-column:1/-1;">
-            <label>Título *</label>
-            <input type="text" name="titulo" id="m-titulo" required placeholder="Ej: Reemplazar DVR del galpón" />
-          </div>
-          <div class="field">
-            <label>Tipo</label>
+            <label>Tipo de Ticket</label>
             <select name="tipo" id="m-tipo">
               <option value="REQ">REQ - Requerimiento</option>
               <option value="SOP">SOP - Soporte</option>
-              <option value="AUD">AUD - Auditoría</option>
+              <option value="AUD">AUD - Auditor&iacute;a</option>
               <option value="PRY">PRY - Proyecto</option>
               <option value="MNT">MNT - Mantenimiento</option>
             </select>
@@ -191,52 +218,161 @@
           <div class="field">
             <label>Prioridad</label>
             <select name="prioridad" id="m-prio">
-              <option value="baja">Baja</option><option value="media" selected>Media</option><option value="alta">Alta</option><option value="critica">Crítica</option>
+              <option value="baja">Baja</option>
+              <option value="media" selected>Media</option>
+              <option value="alta">Alta</option>
+              <option value="critica">Cr&iacute;tica</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid2">
           <div class="field">
-            <label>Etiqueta</label>
-            <input type="text" name="etiqueta" id="m-etiq" value="General" placeholder="Ej: CCTV, Red, Servidor" />
+            <label>Etiqueta / Categor&iacute;a</label>
+            <input type="text" name="etiqueta" id="m-etiq" value="General" placeholder="Ej: CCTV, Red, Servidores" />
           </div>
           <div class="field">
-            <label>Fecha límite</label>
-            <input type="date" name="fecha_limite" id="m-fecha" />
+            <label>Estatus</label>
+            <select name="estado" id="m-estado">
+              <option value="pendiente">Pendiente</option>
+              <option value="en_proceso">En Proceso</option>
+              <option value="en_revision">En Revisi&oacute;n</option>
+              <option value="bloqueado">Bloqueado / Espera</option>
+              <option value="completado">Completado</option>
+            </select>
           </div>
+        </div>
+
+        <div class="field">
+          <label>T&iacute;tulo de la Actividad *</label>
+          <input type="text" name="titulo" id="m-titulo" required placeholder="Ej: REMPLAZAR DVR DEL GALP&Oacute;N" />
+        </div>
+
+        <div class="grid2">
           <div class="field">
-            <label>Proveedor</label>
-            <input type="text" name="proveedor" id="m-prov" placeholder="Opcional" />
-          </div>
-          <div class="field">
-            <label>Estatus cotización</label>
-            <input type="text" name="estatus_cotizacion" id="m-cot" value="Por cotizar" />
-          </div>
-          <div class="field">
-            <label>Presupuesto (USD)</label>
-            <input type="number" step="0.01" name="presupuesto_usd" id="m-pres" value="0.00" />
-          </div>
-          <div class="field">
-            <label>Responsable</label>
+            <label>Responsable (Apertura)</label>
             <input type="text" name="responsable" id="m-resp" value="{{ usuario_actual }}" />
           </div>
-          <div class="field" style="grid-column:1/-1;">
-            <label>Descripción</label>
-            <textarea name="descripcion" id="m-desc" rows="2"></textarea>
-          </div>
-          <div class="field" style="grid-column:1/-1;">
-            <label>Checklist (uno por línea: usa [ ] pendiente o [x] listo)</label>
-            <textarea name="checklist_texto" id="m-chk" rows="3" placeholder="[ ] Revisar equipos&#10;[x] Solicitar presupuesto"></textarea>
-          </div>
-          <div class="field" style="grid-column:1/-1;">
-            <label>Comentarios (uno por línea)</label>
-            <textarea name="comentarios_texto" id="m-com" rows="2"></textarea>
+          <div class="field">
+            <label>Asignado a (Usuario)</label>
+            <input type="text" name="asignado_a" id="m-asig" placeholder="Ej: sistemas, soporte..." />
           </div>
         </div>
-        <div style="display:flex; justify-content:space-between; margin-top:14px;">
-          <a id="m-del" href="#" class="btn btn-red" style="display:none;" onclick="return confirm('¿Eliminar esta actividad?')">Eliminar</a>
-          <button type="submit" class="btn btn-cyan" style="margin-left:auto;">Guardar Actividad</button>
+
+        <div class="grid2">
+          <div class="field">
+            <label>Fecha de Inicio</label>
+            <input type="date" name="fecha_inicio" id="m-fi" />
+          </div>
+          <div class="field">
+            <label>Fecha L&iacute;mite</label>
+            <input type="date" name="fecha_limite" id="m-fecha" />
+          </div>
         </div>
-      </form>
-    </div>
+
+        <div class="field">
+          <label>Descripci&oacute;n / Detalles</label>
+          <textarea name="descripcion" id="m-desc" rows="2" placeholder="Describe la situaci&oacute;n o requerimiento..."></textarea>
+        </div>
+
+        <!-- DEPENDENCIAS Y UBICACIÓN / EQUIPO TI -->
+        <div class="box">
+          <div class="box-title">DEPENDENCIAS Y UBICACI&Oacute;N / EQUIPO TI</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Bloqueada por (Otra actividad)</label>
+              <select name="bloqueada_por" id="m-bloq">
+                <option value="">-- Sin bloqueo --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Motivo del bloqueo</label>
+              <input type="text" name="motivo_bloqueo" id="m-mbloq" placeholder="Ej: Esperando repuesto o aprobaci&oacute;n" />
+            </div>
+            <div class="field">
+              <label>Sala T&eacute;cnica / Ubicaci&oacute;n</label>
+              <input type="text" name="ubicacion_sala" id="m-ubic" placeholder="Ej: Galp&oacute;n principal / Sala Core" />
+            </div>
+            <div class="field">
+              <label>Equipo / Activo TI relacionado</label>
+              <input type="text" name="equipo_ti" id="m-eq" placeholder="Ej: Rack Core #1 / UPS 10kVA" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PROVEEDOR EXTERNO -->
+        <div class="box" style="border-color:rgba(99,102,241,0.35); background:rgba(79,70,229,0.08);">
+          <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:#a5b4fc; cursor:pointer;">
+            <input type="checkbox" name="requiere_proveedor" id="m-req-prov" style="width:auto;" onchange="toggleProveedor()" />
+            &iquest;Esta soluci&oacute;n requiere un Proveedor externo?
+          </label>
+          <div id="prov-fields" class="grid3" style="display:none;">
+            <div class="field">
+              <label>Nombre del Proveedor</label>
+              <input type="text" name="proveedor" id="m-prov" placeholder="Ej: Franklin" />
+            </div>
+            <div class="field">
+              <label>Monto Presupuesto (USD)</label>
+              <input type="number" step="0.01" name="presupuesto_usd" id="m-pres" value="0.00" />
+            </div>
+            <div class="field">
+              <label>Estado del Presupuesto</label>
+              <select name="estatus_cotizacion" id="m-cot">
+                <option value="Por cotizar">Por cotizar</option>
+                <option value="Cotizado">Cotizado</option>
+                <option value="En aprobación">En aprobaci&oacute;n</option>
+                <option value="Aprobado">Aprobado</option>
+                <option value="Ejecutado">Ejecutado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHECKLIST INTERACTIVO -->
+        <div class="box">
+          <div class="box-title">
+            <span>CHECKLIST DE TAREAS</span>
+            <span id="chk-stats" style="color:#818cf8;">0/0 (0%)</span>
+          </div>
+          <div class="bar"><div id="chk-bar" style="width:0%"></div></div>
+          <div id="chk-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="chk-new" placeholder="Agregar tarea al checklist..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarCheck();}" />
+            <button type="button" class="btn btn-dark" onclick="agregarCheck()">+ Agregar</button>
+          </div>
+        </div>
+
+        <!-- COMENTARIOS Y SEGUIMIENTO -->
+        <div class="box">
+          <div class="box-title">COMENTARIOS Y SEGUIMIENTO</div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="com-new" placeholder="Escribe un comentario o actualizaci&oacute;n..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarComentario();}" />
+            <button type="button" class="btn btn-indigo" onclick="agregarComentario()">Comentar</button>
+          </div>
+          <div id="com-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- EVIDENCIAS / NOTAS -->
+        <div class="box">
+          <div class="box-title">EVIDENCIAS / ENLACES (ANTES Y DESPU&Eacute;S)</div>
+          <textarea name="evidencias_texto" id="m-evid" rows="2" placeholder="Pega enlaces de fotos/soportes o notas (ej: Antes: https://... | Despu&eacute;s: https://...)"></textarea>
+        </div>
+
+        <!-- BITÁCORA -->
+        <div class="box">
+          <div class="box-title">BIT&Aacute;CORA DE CAMBIOS (AUDITOR&Iacute;A)</div>
+          <div class="log-box" id="m-bit-view">Sin movimientos registrados.</div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <a id="m-del" href="#" class="btn btn-red-soft" style="display:none;" onclick="return confirm('¿Eliminar esta tarjeta?')">Eliminar Tarjeta</a>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn btn-outline" onclick="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn-indigo">Guardar Actividad</button>
+        </div>
+      </div>
+    </form>
   </div>
 
   <script>
@@ -254,12 +390,99 @@
       { id: "completado", nombre: "Completado", color: "#10b981" },
     ];
 
+    const PLANTILLAS = {
+      cctv: { tipo: "REQ", etiq: "CCTV", prio: "alta", items: ["Revisar estado de DVR/NVR y disco duro", "Solicitar presupuesto a proveedor", "Instalar y probar grabación continua", "Validar acceso remoto"] },
+      red: { tipo: "MNT", etiq: "Red", prio: "media", items: ["Respaldar configuración actual", "Verificar puertos y enlaces", "Actualizar firmware", "Documentar cambios"] },
+      srv: { tipo: "AUD", etiq: "Servidores", prio: "alta", items: ["Verificar backups y restauración", "Revisar espacio en disco y logs", "Validar usuarios y permisos", "Emitir informe"] },
+      sop: { tipo: "SOP", etiq: "Soporte", prio: "media", items: ["Diagnosticar incidente", "Aplicar solución", "Confirmar con usuario final"] },
+    };
+
     let vistaActual = "kanban";
     let filtroRapido = "todas";
+    let chkItems = [];
+    let comItems = [];
 
     function cambiarCliente(cid) {
       const q = EMBED ? "?embed=1" : "";
       window.location.href = cid ? `/centro-actividades/cliente/${cid}/${q}` : `/centro-actividades/${q}`;
+    }
+
+    function toggleProveedor() {
+      const on = document.getElementById("m-req-prov").checked;
+      document.getElementById("prov-fields").style.display = on ? "grid" : "none";
+    }
+
+    function poblarBloqueos(excludeId = null) {
+      const sel = document.getElementById("m-bloq");
+      sel.innerHTML = `<option value="">-- Sin bloqueo --</option>` +
+        DATA.filter(x => x.id !== excludeId).map(x => `<option value="${x.codigo}">${x.codigo} · ${x.titulo}</option>`).join("");
+    }
+
+    function aplicarPlantilla() {
+      const k = document.getElementById("tpl-sel").value;
+      const t = PLANTILLAS[k];
+      if (!t) return;
+      document.getElementById("m-tipo").value = t.tipo;
+      document.getElementById("m-etiq").value = t.etiq;
+      document.getElementById("m-prio").value = t.prio;
+      t.items.forEach(txt => chkItems.push({ done: false, text: txt }));
+      renderChecklist();
+    }
+
+    function parseChecklist(raw) {
+      return (raw || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+        const done = l.toLowerCase().startsWith("[x]");
+        const text = (l.startsWith("[ ]") || l.toLowerCase().startsWith("[x]")) ? l.slice(3).trim() : l;
+        return { done, text };
+      });
+    }
+
+    function renderChecklist() {
+      const list = document.getElementById("chk-list");
+      const done = chkItems.filter(i => i.done).length;
+      const total = chkItems.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("chk-stats").textContent = `${done}/${total} (${pct}%)`;
+      document.getElementById("chk-bar").style.width = `${pct}%`;
+      list.innerHTML = chkItems.map((i, idx) => `
+        <div class="chk-row ${i.done ? 'done' : ''}">
+          <input type="checkbox" ${i.done ? 'checked' : ''} onchange="chkItems[${idx}].done=this.checked; renderChecklist();" />
+          <span>${i.text}</span>
+          <button type="button" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:800;" onclick="chkItems.splice(${idx},1); renderChecklist();">&#10005;</button>
+        </div>
+      `).join("");
+    }
+
+    function agregarCheck() {
+      const inp = document.getElementById("chk-new");
+      const v = inp.value.trim();
+      if (!v) return;
+      chkItems.push({ done: false, text: v });
+      inp.value = "";
+      renderChecklist();
+    }
+
+    function renderComentarios() {
+      const list = document.getElementById("com-list");
+      list.innerHTML = comItems.length
+        ? comItems.map(c => `<div class="com-item">${c}</div>`).join("")
+        : `<div style="font-size:11.5px; color:#64748b;">Aún no hay comentarios.</div>`;
+    }
+
+    function agregarComentario() {
+      const inp = document.getElementById("com-new");
+      const v = inp.value.trim();
+      if (!v) return;
+      const now = new Date();
+      const stamp = now.toLocaleDateString("es-VE") + " " + now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
+      comItems.unshift(`${USUARIO} (${stamp}): ${v}`);
+      inp.value = "";
+      renderComentarios();
+    }
+
+    function prepararEnvio() {
+      document.getElementById("m-chk-hidden").value = chkItems.map(i => `${i.done ? '[x]' : '[ ]'} ${i.text}`).join("\n");
+      document.getElementById("m-com-hidden").value = comItems.join("\n");
     }
 
     function setVista(v, btn) {
@@ -302,7 +525,7 @@
       root.innerHTML = COLS.map(col => {
         const list = items.filter(x => x.estado === col.id);
         return `
-          <div class="col" data-estado="${col.id}" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="soltar(event, '${col.id}', this)">
+          <div class="col" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="soltar(event, '${col.id}', this)">
             <div class="col-head">
               <span><span class="dot" style="background:${col.color}"></span>${col.nombre}</span>
               <span style="display:flex; gap:6px; align-items:center;">
@@ -327,7 +550,7 @@
                   ${a.proveedor ? `<div class="meta"><span class="prov">Prov: ${a.proveedor}</span><span>${a.estatus_cotizacion}</span></div>` : ''}
                   ${a.checklist_total ? `<div><div class="meta" style="justify-content:space-between;"><span>Checklist</span><span>${a.checklist_done}/${a.checklist_total}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>` : ''}
                   <div class="meta" style="justify-content:space-between; border-top:1px solid rgba(255,255,255,0.06); padding-top:5px;">
-                    <span>${a.responsable || ''}</span>
+                    <span>${a.asignado_a || a.responsable || ''}</span>
                     <span>${a.comentarios_count} com.</span>
                   </div>
                 </div>
@@ -349,15 +572,11 @@
         headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
         body: JSON.stringify({ estado: nuevoEstado })
       });
-      if (res.ok) {
-        act.estado = nuevoEstado;
-        renderTodo();
-      }
+      if (res.ok) { act.estado = nuevoEstado; renderTodo(); }
     }
 
     function renderTabla(items) {
-      const root = document.getElementById("vista-tabla");
-      root.innerHTML = `
+      document.getElementById("vista-tabla").innerHTML = `
         <table>
           <thead><tr><th>Código</th><th>Cliente</th><th>Título</th><th>Estado</th><th>Prioridad</th><th>Etiqueta</th><th>Proveedor</th><th>Límite</th><th>USD</th></tr></thead>
           <tbody>
@@ -380,9 +599,7 @@
     }
 
     function renderCalendario(items) {
-      const root = document.getElementById("vista-calendario");
-      const hoy = new Date();
-      const y = hoy.getFullYear(), m = hoy.getMonth();
+      const hoy = new Date(), y = hoy.getFullYear(), m = hoy.getMonth();
       const dias = new Date(y, m + 1, 0).getDate();
       let html = `<div style="margin-bottom:8px; font-weight:700; color:#38bdf8;">${hoy.toLocaleString('es-VE', { month: 'long', year: 'numeric' }).toUpperCase()}</div><div class="cal-grid">`;
       for (let d = 1; d <= dias; d++) {
@@ -390,8 +607,7 @@
         const delDia = items.filter(a => a.fecha_limite === iso);
         html += `<div class="cal-cell"><strong>${d}</strong>${delDia.map(a => `<div class="cal-item" onclick="abrirModalEditar(${a.id})">${a.codigo} · ${a.titulo}</div>`).join("")}</div>`;
       }
-      html += `</div>`;
-      root.innerHTML = html;
+      document.getElementById("vista-calendario").innerHTML = html + `</div>`;
     }
 
     function renderTodo() {
@@ -403,17 +619,30 @@
     }
 
     function abrirModalNueva(estado = "pendiente") {
-      document.getElementById("modal-titulo").textContent = "Nueva Actividad";
+      poblarBloqueos(null);
+      document.getElementById("modal-sub").textContent = "NUEVA TARJETA DE ACTIVIDAD";
+      document.getElementById("modal-titulo").textContent = "Crear Actividad";
       document.getElementById("form-act").action = URL_CREAR;
+      document.getElementById("tpl-sel").value = "";
       document.getElementById("m-estado").value = estado;
       document.getElementById("m-titulo").value = "";
       document.getElementById("m-desc").value = "";
-      document.getElementById("m-prov").value = "";
-      document.getElementById("m-cot").value = "Por cotizar";
-      document.getElementById("m-pres").value = "0.00";
+      document.getElementById("m-fi").value = "";
       document.getElementById("m-fecha").value = "";
-      document.getElementById("m-chk").value = "";
-      document.getElementById("m-com").value = "";
+      document.getElementById("m-asig").value = "";
+      document.getElementById("m-bloq").value = "";
+      document.getElementById("m-mbloq").value = "";
+      document.getElementById("m-ubic").value = "";
+      document.getElementById("m-eq").value = "";
+      document.getElementById("m-req-prov").checked = false;
+      document.getElementById("m-prov").value = "";
+      document.getElementById("m-pres").value = "0.00";
+      document.getElementById("m-cot").value = "Por cotizar";
+      document.getElementById("m-evid").value = "";
+      document.getElementById("m-bit-view").textContent = "Sin movimientos registrados.";
+      toggleProveedor();
+      chkItems = []; comItems = [];
+      renderChecklist(); renderComentarios();
       document.getElementById("m-del").style.display = "none";
       document.getElementById("modal-bg").classList.add("open");
     }
@@ -421,6 +650,8 @@
     function abrirModalEditar(id) {
       const a = DATA.find(x => x.id === id);
       if (!a) return;
+      poblarBloqueos(a.id);
+      document.getElementById("modal-sub").textContent = `${a.cliente.toUpperCase()} · TARJETA DE ACTIVIDAD`;
       document.getElementById("modal-titulo").textContent = `Editar ${a.codigo}`;
       document.getElementById("form-act").action = `/centro-actividades/guardar/${a.id}/`;
       document.getElementById("m-cliente").value = a.cliente_id;
@@ -429,14 +660,25 @@
       document.getElementById("m-tipo").value = a.tipo;
       document.getElementById("m-prio").value = a.prioridad;
       document.getElementById("m-etiq").value = a.etiqueta;
+      document.getElementById("m-fi").value = a.fecha_inicio || "";
       document.getElementById("m-fecha").value = a.fecha_limite || "";
-      document.getElementById("m-prov").value = a.proveedor || "";
-      document.getElementById("m-cot").value = a.estatus_cotizacion || "";
-      document.getElementById("m-pres").value = Number(a.presupuesto_usd || 0).toFixed(2);
       document.getElementById("m-resp").value = a.responsable || "";
+      document.getElementById("m-asig").value = a.asignado_a || "";
+      document.getElementById("m-bloq").value = a.bloqueada_por || "";
+      document.getElementById("m-mbloq").value = a.motivo_bloqueo || "";
+      document.getElementById("m-ubic").value = a.ubicacion_sala || "";
+      document.getElementById("m-eq").value = a.equipo_ti || "";
+      document.getElementById("m-req-prov").checked = Boolean(a.requiere_proveedor);
+      document.getElementById("m-prov").value = a.proveedor || "";
+      document.getElementById("m-pres").value = Number(a.presupuesto_usd || 0).toFixed(2);
+      document.getElementById("m-cot").value = a.estatus_cotizacion || "Por cotizar";
       document.getElementById("m-desc").value = a.descripcion || "";
-      document.getElementById("m-chk").value = a.checklist_texto || "";
-      document.getElementById("m-com").value = a.comentarios_texto || "";
+      document.getElementById("m-evid").value = a.evidencias_texto || "";
+      document.getElementById("m-bit-view").innerHTML = (a.bitacora_texto || "Sin movimientos registrados.").replace(/\n/g, "<br>");
+      toggleProveedor();
+      chkItems = parseChecklist(a.checklist_texto);
+      comItems = (a.comentarios_texto || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      renderChecklist(); renderComentarios();
       const del = document.getElementById("m-del");
       del.href = `/centro-actividades/eliminar/${a.id}/`;
       del.style.display = "inline-flex";

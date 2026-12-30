@@ -1096,6 +1096,7 @@ def mover_app_demo(request, pk, direccion):
     return redirect("dashboard")
 
 
+@xframe_options_sameorigin
 def centro_actividades_view(request, cliente_id=None):
     if not request.user.is_staff:
         return redirect("dashboard")
@@ -1145,7 +1146,16 @@ def centro_actividades_view(request, cliente_id=None):
             "proveedor": a.proveedor,
             "estatus_cotizacion": a.estatus_cotizacion,
             "presupuesto_usd": float(a.presupuesto_usd or 0),
+            "fecha_inicio": a.fecha_inicio.isoformat() if a.fecha_inicio else "",
             "fecha_limite": a.fecha_limite.isoformat() if a.fecha_limite else "",
+            "asignado_a": a.asignado_a,
+            "bloqueada_por": a.bloqueada_por,
+            "motivo_bloqueo": a.motivo_bloqueo,
+            "ubicacion_sala": a.ubicacion_sala,
+            "equipo_ti": a.equipo_ti,
+            "requiere_proveedor": bool(a.requiere_proveedor or (a.proveedor or "").strip()),
+            "bitacora_texto": a.bitacora_texto,
+            "evidencias_texto": a.evidencias_texto,
             "vencida": bool(a.estado != "completado" and a.fecha_limite and a.fecha_limite < hoy),
             "checklist_texto": a.checklist_texto,
             "checklist_done": hechos,
@@ -1202,8 +1212,23 @@ def guardar_actividad_cliente(request, pk=None):
             act.presupuesto_usd = Decimal(raw_p)
         except InvalidOperation:
             act.presupuesto_usd = Decimal("0")
+        fi = request.POST.get("fecha_inicio", "").strip()
+        act.fecha_inicio = fi if fi else None
         fl = request.POST.get("fecha_limite", "").strip()
         act.fecha_limite = fl if fl else None
+        act.asignado_a = request.POST.get("asignado_a", "").strip()
+        act.bloqueada_por = request.POST.get("bloqueada_por", "").strip()
+        act.motivo_bloqueo = request.POST.get("motivo_bloqueo", "").strip()
+        act.ubicacion_sala = request.POST.get("ubicacion_sala", "").strip()
+        act.equipo_ti = request.POST.get("equipo_ti", "").strip()
+        act.requiere_proveedor = request.POST.get("requiere_proveedor") == "on"
+        act.evidencias_texto = request.POST.get("evidencias_texto", "")
+        from datetime import datetime
+        sello = datetime.now().strftime("%d/%m/%Y %H:%M")
+        accion = "Actualiz? la tarjeta" if pk else "Cre? la tarjeta"
+        linea_bit = f"{sello} ? {request.user.username} ? {accion} ({act.estado})"
+        prev_bit = (act.bitacora_texto or "").strip()
+        act.bitacora_texto = (linea_bit + chr(10) + prev_bit).strip()
         act.checklist_texto = request.POST.get("checklist_texto", "")
         act.comentarios_texto = request.POST.get("comentarios_texto", "")
         act.save()
