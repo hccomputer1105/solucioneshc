@@ -27,7 +27,6 @@ class Proyecto(models.Model):
     progreso = models.PositiveIntegerField(default=50, help_text="Porcentaje de 0 a 100")
     tecnologias = models.CharField(max_length=200, help_text="Separadas por coma: Django, Firewall, WordPress")
     visible_en_web = models.BooleanField(default=True)
-    mostrar_url_en_web = models.BooleanField(default=False)
     creado = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -299,6 +298,7 @@ class AppDemoRender(models.Model):
     imagen_url = models.URLField(max_length=500, blank=True, default="", help_text="URL de captura en WordPress - opcional")
     video_url = models.URLField(max_length=500, blank=True, default="", help_text="URL de video demo MP4 en WordPress - opcional")
     visible_en_web = models.BooleanField(default=True)
+    mostrar_url_en_web = models.BooleanField(default=False)
     orden = models.PositiveIntegerField(default=1)
     creado = models.DateTimeField(auto_now_add=True)
 
