@@ -718,7 +718,16 @@ class ActividadCliente(models.Model):
     proveedor = models.CharField(max_length=120, blank=True, default="")
     estatus_cotizacion = models.CharField(max_length=60, blank=True, default="Por cotizar")
     presupuesto_usd = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    fecha_inicio = models.DateField(null=True, blank=True)
     fecha_limite = models.DateField(null=True, blank=True)
+    asignado_a = models.CharField(max_length=100, blank=True, default="")
+    bloqueada_por = models.CharField(max_length=40, blank=True, default="")
+    motivo_bloqueo = models.CharField(max_length=180, blank=True, default="")
+    ubicacion_sala = models.CharField(max_length=120, blank=True, default="")
+    equipo_ti = models.CharField(max_length=150, blank=True, default="")
+    requiere_proveedor = models.BooleanField(default=False)
+    bitacora_texto = models.TextField(blank=True, default="")
+    evidencias_texto = models.TextField(blank=True, default="")
     checklist_texto = models.TextField(
         blank=True,
         default="",
