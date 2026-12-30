@@ -1107,7 +1107,7 @@ def centro_actividades_view(request, cliente_id=None):
     from django.contrib.auth.models import User
     from .models import ActividadCliente
 
-    clientes = User.objects.filter(is_staff=False).order_by("username")
+    clientes = User.objects.all().order_by("-is_staff", "username")
     cliente_sel = None
     if cliente_id:
         cliente_sel = get_object_or_404(User, pk=cliente_id)

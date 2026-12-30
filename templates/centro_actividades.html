@@ -108,7 +108,7 @@
       <select style="width:auto;" onchange="cambiarCliente(this.value)">
         <option value="">Todos los clientes</option>
         {% for c in clientes %}
-          <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}</option>
+          <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}{% if c.is_staff %} (Admin){% endif %}</option>
         {% endfor %}
       </select>
       <button type="button" class="btn btn-indigo" onclick="abrirModalNueva()">+ Nueva Actividad</button>
@@ -154,7 +154,7 @@
   <div class="quick no-print">
     <span>Vista rápida:</span>
     <button type="button" class="chip active" onclick="setRapido('todas', this)">Todas</button>
-    <button type="button" class="chip" onclick="setRapido('mias', this)">Mis tareas</button>
+    <button type="button" class="chip" onclick="setRapido('mias', this)">Mis actividades (Admin)</button>
     <button type="button" class="chip" onclick="setRapido('vencidas', this)">Vencidas</button>
     <button type="button" class="chip" onclick="setRapido('proveedores', this)">Solo proveedores</button>
     <button type="button" class="chip" onclick="setRapido('criticas', this)">Críticas</button>
@@ -198,10 +198,10 @@
         <!-- DATOS PRINCIPALES -->
         <div class="grid3">
           <div class="field">
-            <label>Cliente *</label>
+            <label>Cliente / Interno (Admin) *</label>
             <select name="cliente_id" id="m-cliente" required>
               {% for c in clientes %}
-                <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}</option>
+                <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}{% if c.is_staff %} (Admin){% endif %}</option>
               {% endfor %}
             </select>
           </div>
@@ -512,7 +512,7 @@
         if (tipo && a.tipo !== tipo) return false;
         if (etiq && a.etiqueta !== etiq) return false;
         if (prio && a.prioridad !== prio) return false;
-        if (filtroRapido === "mias" && (a.responsable || "").toLowerCase() !== USUARIO.toLowerCase()) return false;
+        if (filtroRapido === "mias" && !((a.cliente || "").toLowerCase() === USUARIO.toLowerCase() || (a.responsable || "").toLowerCase() === USUARIO.toLowerCase() || (a.asignado_a || "").toLowerCase() === USUARIO.toLowerCase())) return false;
         if (filtroRapido === "vencidas" && !a.vencida) return false;
         if (filtroRapido === "proveedores" && !(a.proveedor || "").trim()) return false;
         if (filtroRapido === "criticas" && !["critica", "alta"].includes(a.prioridad)) return false;
