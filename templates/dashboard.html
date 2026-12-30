@@ -907,6 +907,34 @@
                     >
                     {% endif %}
                   </div>
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; margin-top: 2px">
+                    <span style="font-size: 10.5px; color: #64748b; font-weight: 700;">#{{ forloop.counter }}</span>
+                    <a href="{% url 'mover_app_demo' app.pk 'primero' %}" title="Enviar de primero" style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgba(14,165,233,0.14); color: #38bdf8; text-decoration: none;">? 1.?</a>
+                    <a href="{% url 'mover_app_demo' app.pk 'izq' %}" title="Mover antes" style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.08); color: #e2e8f0; text-decoration: none;">?</a>
+                    <a href="{% url 'mover_app_demo' app.pk 'der' %}" title="Mover despu?s" style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.08); color: #e2e8f0; text-decoration: none;">?</a>
+                    <details style="margin-left: auto;">
+                      <summary style="cursor: pointer; list-style: none; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(245,158,11,0.16); color: #fbbf24;">Editar</summary>
+                      <form method="POST" action="{% url 'editar_app_demo' app.pk %}" style="margin-top: 8px; display: grid; gap: 6px; padding: 10px; border-radius: 10px; background: #0b1426; border: 1px solid rgba(255,255,255,0.12); min-width: 220px;">
+                        {% csrf_token %}
+                        <input type="text" name="app_nombre" value="{{ app.nombre }}" placeholder="Nombre *" required />
+                        <input type="url" name="app_url" value="{{ app.url }}" placeholder="URL Render (Opcional)" />
+                        <input type="url" name="app_video_url" value="{{ app.video_url }}" placeholder="URL Video MP4 (Opcional)" />
+                        <input type="url" name="app_imagen_url" value="{{ app.imagen_url }}" placeholder="URL Imagen (Opcional)" />
+                        <input type="text" name="app_categoria" value="{{ app.categoria }}" placeholder="Categor?a" />
+                        <input type="text" name="app_descripcion" value="{{ app.descripcion }}" placeholder="Breve descripci?n" />
+                        <input type="text" name="app_credenciales" value="{{ app.credenciales_demo }}" placeholder="Credenciales demo (Opcional)" />
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <label style="font-size: 11px; color: #94a3b8;">Posici?n:</label>
+                          <input type="number" name="app_orden" min="1" value="{{ app.orden }}" style="width: 70px;" />
+                        </div>
+                        <label style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #cbd5e1;">
+                          <input type="checkbox" name="app_visible" {% if app.visible_en_web %}checked{% endif %} />
+                          Visible en Web P?blica
+                        </label>
+                        <button type="submit" class="btn btn-cyan" style="justify-content: center; padding: 6px 10px; font-size: 12px;">Guardar cambios</button>
+                      </form>
+                    </details>
+                  </div>
                   <div style="display: flex; align-items: center; gap: 8px">
                     <a
                       href="{% url 'toggle_app_demo_web' app.id %}"

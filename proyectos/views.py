@@ -78,7 +78,7 @@ def api_publicidad(request):
 
 
 def api_apps_publicas(request):
-    apps = AppDemoRender.objects.filter(visible_en_web=True)
+    apps = AppDemoRender.objects.filter(visible_en_web=True).order_by("orden", "id")
     data = [
         {
             "nombre": a.nombre,
@@ -208,7 +208,7 @@ def dashboard_view(request):
             orden=1,
         )
 
-    apps_demo = AppDemoRender.objects.all()
+    apps_demo = AppDemoRender.objects.all().order_by("orden", "id")
 
     return render(request, "dashboard.html", {
         "proyectos": proyectos,
@@ -1043,3 +1043,52 @@ def admin_publicidad_portal(request):
         "anuncios": anuncios,
         "hoy": hoy,
     })
+
+
+def editar_app_demo(request, pk):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    app_demo = get_object_or_404(AppDemoRender, pk=pk)
+    if request.method == "POST":
+        app_demo.nombre = request.POST.get("app_nombre", app_demo.nombre).strip()
+        app_demo.url = request.POST.get("app_url", "").strip()
+        app_demo.video_url = request.POST.get("app_video_url", "").strip()
+        app_demo.imagen_url = request.POST.get("app_imagen_url", "").strip()
+        app_demo.categoria = request.POST.get("app_categoria", "SaaS / Software").strip() or "SaaS / Software"
+        app_demo.descripcion = request.POST.get("app_descripcion", "").strip()
+        app_demo.credenciales_demo = request.POST.get("app_credenciales", "").strip()
+        app_demo.visible_en_web = request.POST.get("app_visible") == "on"
+        orden_raw = request.POST.get("app_orden", "").strip()
+        if orden_raw.isdigit():
+            app_demo.orden = max(1, int(orden_raw))
+        app_demo.save()
+    return redirect("dashboard")
+
+
+def mover_app_demo(request, pk, direccion):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    apps = list(AppDemoRender.objects.all().order_by("orden", "id"))
+    # Normalizar orden secuencial 1..N
+    for i, a in enumerate(apps, start=1):
+        if a.orden != i:
+            a.orden = i
+            a.save(update_fields=["orden"])
+
+    idx = next((i for i, a in enumerate(apps) if a.pk == pk), None)
+    if idx is None:
+        return redirect("dashboard")
+
+    if direccion == "izq" and idx > 0:
+        apps[idx], apps[idx - 1] = apps[idx - 1], apps[idx]
+    elif direccion == "der" and idx < len(apps) - 1:
+        apps[idx], apps[idx + 1] = apps[idx + 1], apps[idx]
+    elif direccion == "primero" and idx > 0:
+        item = apps.pop(idx)
+        apps.insert(0, item)
+
+    for i, a in enumerate(apps, start=1):
+        if a.orden != i:
+            a.orden = i
+            a.save(update_fields=["orden"])
+    return redirect("dashboard")
