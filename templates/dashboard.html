@@ -382,6 +382,7 @@
       </div>
       <div class="user-controls">
         <a href="/tienda-admin/" style="background:#0284c7; color:#fff; padding:7px 12px; border-radius:7px; font-size:12px; font-weight:700; text-decoration:none;">Tienda &amp; Descargas</a>
+      <a href="{% url 'centro_actividades' %}" class="btn btn-cyan" style="padding: 7px 12px; font-size: 12px;">Centro de Actividades</a>
       <a href="{% url 'creador_publicidad' %}" class="btn btn-emerald">Estudio Publicidad</a>
         <a href="{% url 'marketing_panel' %}" class="btn btn-ghost" style="color:#fcd34d; border-color:rgba(245,158,11,0.35);">Marketing & Calendario</a>
         <a href="{% url 'evaluacion_proyectos' %}" class="btn btn-cyan"
@@ -598,6 +599,12 @@
                   onclick="return confirm('Generar codigo temporal de 24h para {{ c.username }}?');"
                   >Clave</a
                 >
+                <a
+                  href="{% url 'centro_actividades_cliente' c.id %}"
+                  class="btn btn-cyan"
+                  style="padding: 5px 9px; font-size: 11px"
+                  title="Abrir Centro de Actividades de {{ c.username }}"
+                >Actividades</a>
                 <a
                   href="{% url 'admin_gestionar_tarjeta' c.id %}"
                   class="btn btn-ghost"
@@ -1177,6 +1184,23 @@
               Aún no hay proyectos registrados.
             </p>
           </div>
+
+          <section style="margin-top: 20px; background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; overflow: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); flex-wrap: wrap;">
+              <div>
+                <h3 style="font-size: 15px; margin: 0; color: #f8fafc;">Centro de Actividades (Kanban &middot; Tabla &middot; Calendario)</h3>
+                <p style="font-size: 11.5px; margin: 2px 0 0; color: #94a3b8;">Gestiona requerimientos, proveedores, checklists y reportes PDF por cliente.</p>
+              </div>
+              <a href="{% url 'centro_actividades' %}" target="_blank" rel="noopener" class="btn btn-cyan" style="padding: 6px 12px; font-size: 12px;">
+                Abrir en pantalla completa &#8599;
+              </a>
+            </div>
+            <iframe
+              src="{% url 'centro_actividades' %}?embed=1"
+              title="Centro de Actividades"
+              style="width: 100%; height: 760px; border: none; display: block; background: #060d1a;"
+            ></iframe>
+          </section>
           {% endfor %}
         </div>
       </section>

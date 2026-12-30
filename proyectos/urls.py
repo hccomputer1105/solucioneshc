@@ -8,6 +8,12 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("centro-actividades/", views.centro_actividades_view, name="centro_actividades"),
+    path("centro-actividades/cliente/<int:cliente_id>/", views.centro_actividades_view, name="centro_actividades_cliente"),
+    path("centro-actividades/guardar/", views.guardar_actividad_cliente, name="crear_actividad_cliente"),
+    path("centro-actividades/guardar/<int:pk>/", views.guardar_actividad_cliente, name="editar_actividad_cliente"),
+    path("centro-actividades/mover/<int:pk>/", views.mover_actividad_estado, name="mover_actividad_estado"),
+    path("centro-actividades/eliminar/<int:pk>/", views.eliminar_actividad_cliente, name="eliminar_actividad_cliente"),
     path("", views.home_view, name="home"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),

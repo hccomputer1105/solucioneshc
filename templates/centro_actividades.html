@@ -1,0 +1,453 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centro de Actividades{% if cliente_sel %} · {{ cliente_sel.username }}{% endif %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060d1a; --card: #0f172a; --card2: #111c33; --border: rgba(255,255,255,0.12);
+      --cyan: #0ea5e9; --cyan2: #38bdf8; --green: #10b981; --red: #ef4444; --amber: #f59e0b; --purple: #a855f7;
+      --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 18px; min-height: 100vh; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .topbar h1 { font-size: 20px; font-weight: 800; }
+    .topbar small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn { border: none; border-radius: 9px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-cyan { background: var(--cyan); color: #04101e; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid var(--border); }
+    .btn-outline { background: transparent; color: #cbd5e1; border: 1px solid var(--border); }
+    select, input, textarea { background: #081122; color: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; outline: none; }
+    select:focus, input:focus, textarea:focus { border-color: var(--cyan2); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .kpi label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .kpi.k-red { border-color: rgba(239,68,68,0.4); } .kpi.k-red .val { color: #f87171; }
+    .kpi.k-blue { border-color: rgba(56,189,248,0.4); } .kpi.k-blue .val { color: #38bdf8; }
+    .kpi.k-green { border-color: rgba(16,185,129,0.4); } .kpi.k-green .val { color: #34d399; }
+    .kpi.k-amber { border-color: rgba(245,158,11,0.4); } .kpi.k-amber .val { color: #fbbf24; }
+    .toolbar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tabs { display: inline-flex; background: #060d1a; border-radius: 9px; padding: 3px; border: 1px solid var(--border); }
+    .tab { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--cyan); color: #04101e; }
+    .quick { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+    .chip { border: 1px solid var(--border); background: #0f172a; color: #cbd5e1; border-radius: 99px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--cyan); color: #04101e; border-color: var(--cyan); }
+    .kanban { display: grid; grid-template-columns: repeat(5, minmax(230px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+    .col { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-height: 400px; display: flex; flex-direction: column; gap: 8px; }
+    .col.dragover { border-color: var(--cyan2); background: #0b1a33; }
+    .col-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .task { background: var(--card2); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px; cursor: grab; display: flex; flex-direction: column; gap: 6px; }
+    .task:hover { border-color: var(--cyan2); }
+    .task-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .code { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: #4f46e5; color: #fff; }
+    .prio { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; text-transform: uppercase; }
+    .prio-critica { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .prio-alta { background: rgba(245,158,11,0.22); color: #fcd34d; }
+    .prio-media { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .prio-baja { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+    .title { font-size: 12.5px; font-weight: 700; color: #fff; line-height: 1.35; }
+    .meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 10.5px; color: var(--muted); align-items: center; }
+    .tag { background: rgba(168,85,247,0.18); color: #d8b4fe; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+    .prov { background: rgba(14,165,233,0.16); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+    .bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+    .bar > div { height: 100%; background: var(--green); }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); font-size: 12.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #0b1426; font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-cell { background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-height: 92px; padding: 6px; font-size: 11px; }
+    .cal-item { background: #1e293b; border-left: 3px solid var(--cyan); border-radius: 4px; padding: 3px 5px; margin-top: 4px; font-size: 10.5px; cursor: pointer; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #0f172a; border: 1px solid rgba(56,189,248,0.35); border-radius: 14px; width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto; padding: 18px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .no-print { display: none !important; }
+      .kpi, .col, table, .task { background: #fff !important; color: #000 !important; border-color: #ccc !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Centro de Actividades{% if cliente_sel %}: <span style="color:#38bdf8">{{ cliente_sel.username }}</span>{% else %}: <span style="color:#38bdf8">Todos los Clientes</span>{% endif %}</h1>
+      <small>Fusión visual Trello + Jira + Notion: vistas Kanban, Tabla y Calendario con códigos, etiquetas, KPIs e informe PDF</small>
+    </div>
+    <div class="actions no-print">
+      <select onchange="cambiarCliente(this.value)">
+        <option value="">Todos los clientes</option>
+        {% for c in clientes %}
+          <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}</option>
+        {% endfor %}
+      </select>
+      <button type="button" class="btn btn-cyan" onclick="abrirModalNueva()">+ Nueva Actividad</button>
+      <button type="button" class="btn btn-red" onclick="window.print()">Informe PDF por Estatus</button>
+      <button type="button" class="btn btn-dark" onclick="window.print()">Imprimir Vista</button>
+      {% if request.GET.embed != "1" %}
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">Volver al Panel</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><label>Abiertas</label><div class="val" id="k-abiertas">{{ kpis.abiertas }}</div></div>
+    <div class="kpi k-red"><label>Vencidas</label><div class="val" id="k-vencidas">{{ kpis.vencidas }}</div></div>
+    <div class="kpi k-blue"><label>Con Proveedor</label><div class="val" id="k-prov">{{ kpis.con_proveedor }}</div></div>
+    <div class="kpi k-green"><label>% Completadas</label><div class="val" id="k-pct">{{ kpis.pct_completadas }}%</div></div>
+    <div class="kpi k-amber"><label>Presupuesto Total</label><div class="val" id="k-pres">${{ kpis.presupuesto_total|floatformat:2 }}</div></div>
+  </div>
+
+  <div class="toolbar no-print">
+    <div class="tabs">
+      <button type="button" class="tab active" onclick="setVista('kanban', this)">Kanban</button>
+      <button type="button" class="tab" onclick="setVista('tabla', this)">Tabla / Lista</button>
+      <button type="button" class="tab" onclick="setVista('calendario', this)">Calendario</button>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input type="search" id="f-q" placeholder="Buscar código, título o cliente..." oninput="renderTodo()" />
+      <select id="f-tipo" onchange="renderTodo()">
+        <option value="">Todos los tipos</option>
+        <option value="REQ">REQ</option><option value="SOP">SOP</option><option value="AUD">AUD</option><option value="PRY">PRY</option><option value="MNT">MNT</option>
+      </select>
+      <select id="f-etiq" onchange="renderTodo()">
+        <option value="">Todas las etiquetas</option>
+        {% for e in etiquetas %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+      </select>
+      <select id="f-prio" onchange="renderTodo()">
+        <option value="">Todas las prioridades</option>
+        <option value="critica">Crítica</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="quick no-print">
+    <span>Vista rápida:</span>
+    <button type="button" class="chip active" onclick="setRapido('todas', this)">Todas</button>
+    <button type="button" class="chip" onclick="setRapido('mias', this)">Mis tareas</button>
+    <button type="button" class="chip" onclick="setRapido('vencidas', this)">Vencidas</button>
+    <button type="button" class="chip" onclick="setRapido('proveedores', this)">Solo proveedores</button>
+    <button type="button" class="chip" onclick="setRapido('criticas', this)">Críticas</button>
+    <span id="contador-visibles" style="margin-left:auto;"></span>
+  </div>
+
+  <div id="vista-kanban" class="kanban"></div>
+  <div id="vista-tabla" style="display:none; overflow-x:auto;"></div>
+  <div id="vista-calendario" style="display:none;"></div>
+
+  <!-- MODAL CREAR / EDITAR -->
+  <div class="modal-bg no-print" id="modal-bg" onclick="if(event.target.id==='modal-bg') cerrarModal();">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 id="modal-titulo" style="font-size:17px;">Nueva Actividad</h2>
+        <button type="button" class="btn btn-outline" onclick="cerrarModal()">Cerrar</button>
+      </div>
+      <form id="form-act" method="POST" action="{% url 'crear_actividad_cliente' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+        <div class="grid2">
+          <div class="field">
+            <label>Cliente *</label>
+            <select name="cliente_id" id="m-cliente" required>
+              {% for c in clientes %}
+                <option value="{{ c.pk }}" {% if cliente_sel and cliente_sel.pk == c.pk %}selected{% endif %}>{{ c.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Estado</label>
+            <select name="estado" id="m-estado">
+              <option value="pendiente">Pendiente</option>
+              <option value="en_proceso">En Proceso</option>
+              <option value="en_revision">En Revisión</option>
+              <option value="bloqueado">Bloqueado / Espera</option>
+              <option value="completado">Completado</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Título *</label>
+            <input type="text" name="titulo" id="m-titulo" required placeholder="Ej: Reemplazar DVR del galpón" />
+          </div>
+          <div class="field">
+            <label>Tipo</label>
+            <select name="tipo" id="m-tipo">
+              <option value="REQ">REQ - Requerimiento</option>
+              <option value="SOP">SOP - Soporte</option>
+              <option value="AUD">AUD - Auditoría</option>
+              <option value="PRY">PRY - Proyecto</option>
+              <option value="MNT">MNT - Mantenimiento</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Prioridad</label>
+            <select name="prioridad" id="m-prio">
+              <option value="baja">Baja</option><option value="media" selected>Media</option><option value="alta">Alta</option><option value="critica">Crítica</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Etiqueta</label>
+            <input type="text" name="etiqueta" id="m-etiq" value="General" placeholder="Ej: CCTV, Red, Servidor" />
+          </div>
+          <div class="field">
+            <label>Fecha límite</label>
+            <input type="date" name="fecha_limite" id="m-fecha" />
+          </div>
+          <div class="field">
+            <label>Proveedor</label>
+            <input type="text" name="proveedor" id="m-prov" placeholder="Opcional" />
+          </div>
+          <div class="field">
+            <label>Estatus cotización</label>
+            <input type="text" name="estatus_cotizacion" id="m-cot" value="Por cotizar" />
+          </div>
+          <div class="field">
+            <label>Presupuesto (USD)</label>
+            <input type="number" step="0.01" name="presupuesto_usd" id="m-pres" value="0.00" />
+          </div>
+          <div class="field">
+            <label>Responsable</label>
+            <input type="text" name="responsable" id="m-resp" value="{{ usuario_actual }}" />
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Descripción</label>
+            <textarea name="descripcion" id="m-desc" rows="2"></textarea>
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Checklist (uno por línea: usa [ ] pendiente o [x] listo)</label>
+            <textarea name="checklist_texto" id="m-chk" rows="3" placeholder="[ ] Revisar equipos&#10;[x] Solicitar presupuesto"></textarea>
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Comentarios (uno por línea)</label>
+            <textarea name="comentarios_texto" id="m-com" rows="2"></textarea>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:14px;">
+          <a id="m-del" href="#" class="btn btn-red" style="display:none;" onclick="return confirm('¿Eliminar esta actividad?')">Eliminar</a>
+          <button type="submit" class="btn btn-cyan" style="margin-left:auto;">Guardar Actividad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {{ actividades_json|safe }};
+    const USUARIO = "{{ usuario_actual }}";
+    const CSRF = "{{ csrf_token }}";
+    const URL_CREAR = "{% url 'crear_actividad_cliente' %}";
+    const EMBED = "{{ request.GET.embed|default:'' }}" === "1";
+
+    const COLS = [
+      { id: "pendiente", nombre: "Pendiente", color: "#94a3b8" },
+      { id: "en_proceso", nombre: "En Proceso", color: "#38bdf8" },
+      { id: "en_revision", nombre: "En Revisión", color: "#a855f7" },
+      { id: "bloqueado", nombre: "Bloqueado / Espera", color: "#f59e0b" },
+      { id: "completado", nombre: "Completado", color: "#10b981" },
+    ];
+
+    let vistaActual = "kanban";
+    let filtroRapido = "todas";
+
+    function cambiarCliente(cid) {
+      const q = EMBED ? "?embed=1" : "";
+      window.location.href = cid ? `/centro-actividades/cliente/${cid}/${q}` : `/centro-actividades/${q}`;
+    }
+
+    function setVista(v, btn) {
+      vistaActual = v;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("vista-kanban").style.display = v === "kanban" ? "grid" : "none";
+      document.getElementById("vista-tabla").style.display = v === "tabla" ? "block" : "none";
+      document.getElementById("vista-calendario").style.display = v === "calendario" ? "block" : "none";
+      renderTodo();
+    }
+
+    function setRapido(f, btn) {
+      filtroRapido = f;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderTodo();
+    }
+
+    function filtrar() {
+      const q = (document.getElementById("f-q").value || "").toLowerCase();
+      const tipo = document.getElementById("f-tipo").value;
+      const etiq = document.getElementById("f-etiq").value;
+      const prio = document.getElementById("f-prio").value;
+      return DATA.filter(a => {
+        if (q && !(`${a.codigo} ${a.titulo} ${a.cliente} ${a.proveedor}`.toLowerCase().includes(q))) return false;
+        if (tipo && a.tipo !== tipo) return false;
+        if (etiq && a.etiqueta !== etiq) return false;
+        if (prio && a.prioridad !== prio) return false;
+        if (filtroRapido === "mias" && (a.responsable || "").toLowerCase() !== USUARIO.toLowerCase()) return false;
+        if (filtroRapido === "vencidas" && !a.vencida) return false;
+        if (filtroRapido === "proveedores" && !(a.proveedor || "").trim()) return false;
+        if (filtroRapido === "criticas" && !["critica", "alta"].includes(a.prioridad)) return false;
+        return true;
+      });
+    }
+
+    function renderKanban(items) {
+      const root = document.getElementById("vista-kanban");
+      root.innerHTML = COLS.map(col => {
+        const list = items.filter(x => x.estado === col.id);
+        return `
+          <div class="col" data-estado="${col.id}" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="soltar(event, '${col.id}', this)">
+            <div class="col-head">
+              <span><span class="dot" style="background:${col.color}"></span>${col.nombre}</span>
+              <span style="display:flex; gap:6px; align-items:center;">
+                <span>${list.length}</span>
+                <button type="button" class="no-print" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:15px;" onclick="abrirModalNueva('${col.id}')">+</button>
+              </span>
+            </div>
+            ${list.map(a => {
+              const pct = a.checklist_total ? Math.round((a.checklist_done / a.checklist_total) * 100) : 0;
+              return `
+                <div class="task" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${a.id}')" onclick="abrirModalEditar(${a.id})">
+                  <div class="task-top">
+                    <span class="code">${a.codigo}</span>
+                    <span class="prio prio-${a.prioridad}">${a.prioridad}</span>
+                  </div>
+                  <div class="title">${a.titulo}</div>
+                  <div class="meta">
+                    <span class="tag">${a.etiqueta}</span>
+                    <span>${a.cliente}</span>
+                    ${a.fecha_limite ? `<span style="color:${a.vencida ? '#f87171' : '#94a3b8'}">${a.fecha_limite}</span>` : ''}
+                  </div>
+                  ${a.proveedor ? `<div class="meta"><span class="prov">Prov: ${a.proveedor}</span><span>${a.estatus_cotizacion}</span></div>` : ''}
+                  ${a.checklist_total ? `<div><div class="meta" style="justify-content:space-between;"><span>Checklist</span><span>${a.checklist_done}/${a.checklist_total}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>` : ''}
+                  <div class="meta" style="justify-content:space-between; border-top:1px solid rgba(255,255,255,0.06); padding-top:5px;">
+                    <span>${a.responsable || ''}</span>
+                    <span>${a.comentarios_count} com.</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function soltar(ev, nuevoEstado, el) {
+      ev.preventDefault();
+      el.classList.remove("dragover");
+      const id = ev.dataTransfer.getData("text/plain");
+      const act = DATA.find(x => String(x.id) === String(id));
+      if (!act || act.estado === nuevoEstado) return;
+      const res = await fetch(`/centro-actividades/mover/${id}/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
+        body: JSON.stringify({ estado: nuevoEstado })
+      });
+      if (res.ok) {
+        act.estado = nuevoEstado;
+        renderTodo();
+      }
+    }
+
+    function renderTabla(items) {
+      const root = document.getElementById("vista-tabla");
+      root.innerHTML = `
+        <table>
+          <thead><tr><th>Código</th><th>Cliente</th><th>Título</th><th>Estado</th><th>Prioridad</th><th>Etiqueta</th><th>Proveedor</th><th>Límite</th><th>USD</th></tr></thead>
+          <tbody>
+            ${items.map(a => `
+              <tr style="cursor:pointer;" onclick="abrirModalEditar(${a.id})">
+                <td><span class="code">${a.codigo}</span></td>
+                <td>${a.cliente}</td>
+                <td><strong>${a.titulo}</strong></td>
+                <td>${a.estado}</td>
+                <td><span class="prio prio-${a.prioridad}">${a.prioridad}</span></td>
+                <td><span class="tag">${a.etiqueta}</span></td>
+                <td>${a.proveedor || "-"}</td>
+                <td style="color:${a.vencida ? '#f87171' : '#cbd5e1'}">${a.fecha_limite || "-"}</td>
+                <td>$${Number(a.presupuesto_usd || 0).toFixed(2)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderCalendario(items) {
+      const root = document.getElementById("vista-calendario");
+      const hoy = new Date();
+      const y = hoy.getFullYear(), m = hoy.getMonth();
+      const dias = new Date(y, m + 1, 0).getDate();
+      let html = `<div style="margin-bottom:8px; font-weight:700; color:#38bdf8;">${hoy.toLocaleString('es-VE', { month: 'long', year: 'numeric' }).toUpperCase()}</div><div class="cal-grid">`;
+      for (let d = 1; d <= dias; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const delDia = items.filter(a => a.fecha_limite === iso);
+        html += `<div class="cal-cell"><strong>${d}</strong>${delDia.map(a => `<div class="cal-item" onclick="abrirModalEditar(${a.id})">${a.codigo} · ${a.titulo}</div>`).join("")}</div>`;
+      }
+      html += `</div>`;
+      root.innerHTML = html;
+    }
+
+    function renderTodo() {
+      const items = filtrar();
+      document.getElementById("contador-visibles").textContent = `${items.length} de ${DATA.length} actividad(es)`;
+      if (vistaActual === "kanban") renderKanban(items);
+      if (vistaActual === "tabla") renderTabla(items);
+      if (vistaActual === "calendario") renderCalendario(items);
+    }
+
+    function abrirModalNueva(estado = "pendiente") {
+      document.getElementById("modal-titulo").textContent = "Nueva Actividad";
+      document.getElementById("form-act").action = URL_CREAR;
+      document.getElementById("m-estado").value = estado;
+      document.getElementById("m-titulo").value = "";
+      document.getElementById("m-desc").value = "";
+      document.getElementById("m-prov").value = "";
+      document.getElementById("m-cot").value = "Por cotizar";
+      document.getElementById("m-pres").value = "0.00";
+      document.getElementById("m-fecha").value = "";
+      document.getElementById("m-chk").value = "";
+      document.getElementById("m-com").value = "";
+      document.getElementById("m-del").style.display = "none";
+      document.getElementById("modal-bg").classList.add("open");
+    }
+
+    function abrirModalEditar(id) {
+      const a = DATA.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById("modal-titulo").textContent = `Editar ${a.codigo}`;
+      document.getElementById("form-act").action = `/centro-actividades/guardar/${a.id}/`;
+      document.getElementById("m-cliente").value = a.cliente_id;
+      document.getElementById("m-estado").value = a.estado;
+      document.getElementById("m-titulo").value = a.titulo;
+      document.getElementById("m-tipo").value = a.tipo;
+      document.getElementById("m-prio").value = a.prioridad;
+      document.getElementById("m-etiq").value = a.etiqueta;
+      document.getElementById("m-fecha").value = a.fecha_limite || "";
+      document.getElementById("m-prov").value = a.proveedor || "";
+      document.getElementById("m-cot").value = a.estatus_cotizacion || "";
+      document.getElementById("m-pres").value = Number(a.presupuesto_usd || 0).toFixed(2);
+      document.getElementById("m-resp").value = a.responsable || "";
+      document.getElementById("m-desc").value = a.descripcion || "";
+      document.getElementById("m-chk").value = a.checklist_texto || "";
+      document.getElementById("m-com").value = a.comentarios_texto || "";
+      const del = document.getElementById("m-del");
+      del.href = `/centro-actividades/eliminar/${a.id}/`;
+      del.style.display = "inline-flex";
+      document.getElementById("modal-bg").classList.add("open");
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-bg").classList.remove("open");
+    }
+
+    renderTodo();
+  </script>
+</body>
+</html>

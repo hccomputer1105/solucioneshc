@@ -1094,3 +1094,149 @@ def mover_app_demo(request, pk, direccion):
             a.orden = i
             a.save(update_fields=["orden"])
     return redirect("dashboard")
+
+
+def centro_actividades_view(request, cliente_id=None):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+
+    import json
+    from datetime import date
+    from decimal import Decimal, InvalidOperation
+    from django.contrib.auth.models import User
+    from .models import ActividadCliente
+
+    clientes = User.objects.filter(is_staff=False).order_by("username")
+    cliente_sel = None
+    if cliente_id:
+        cliente_sel = get_object_or_404(User, pk=cliente_id)
+
+    qs = ActividadCliente.objects.select_related("cliente").all()
+    if cliente_sel:
+        qs = qs.filter(cliente=cliente_sel)
+
+    actividades = list(qs.order_by("orden", "-creado"))
+    hoy = date.today()
+
+    abiertas = sum(1 for a in actividades if a.estado != "completado")
+    completadas = sum(1 for a in actividades if a.estado == "completado")
+    vencidas = sum(1 for a in actividades if a.estado != "completado" and a.fecha_limite and a.fecha_limite < hoy)
+    con_proveedor = sum(1 for a in actividades if (a.proveedor or "").strip())
+    pct_completadas = round((completadas / len(actividades)) * 100) if actividades else 0
+    presupuesto_total = sum((a.presupuesto_usd or Decimal("0")) for a in actividades)
+
+    etiquetas = sorted({(a.etiqueta or "General").strip() for a in actividades})
+
+    data_json = []
+    for a in actividades:
+        hechos, total = a.checklist_resumen()
+        data_json.append({
+            "id": a.pk,
+            "cliente_id": a.cliente_id,
+            "cliente": a.cliente.username,
+            "codigo": a.codigo,
+            "titulo": a.titulo,
+            "descripcion": a.descripcion,
+            "tipo": a.tipo,
+            "etiqueta": a.etiqueta or "General",
+            "prioridad": a.prioridad,
+            "estado": a.estado,
+            "responsable": a.responsable,
+            "proveedor": a.proveedor,
+            "estatus_cotizacion": a.estatus_cotizacion,
+            "presupuesto_usd": float(a.presupuesto_usd or 0),
+            "fecha_limite": a.fecha_limite.isoformat() if a.fecha_limite else "",
+            "vencida": bool(a.estado != "completado" and a.fecha_limite and a.fecha_limite < hoy),
+            "checklist_texto": a.checklist_texto,
+            "checklist_done": hechos,
+            "checklist_total": total,
+            "comentarios_texto": a.comentarios_texto,
+            "comentarios_count": len(a.comentarios_lista()),
+        })
+
+    return render(request, "centro_actividades.html", {
+        "clientes": clientes,
+        "cliente_sel": cliente_sel,
+        "actividades": actividades,
+        "actividades_json": json.dumps(data_json),
+        "etiquetas": etiquetas,
+        "kpis": {
+            "abiertas": abiertas,
+            "vencidas": vencidas,
+            "con_proveedor": con_proveedor,
+            "pct_completadas": pct_completadas,
+            "presupuesto_total": presupuesto_total,
+        },
+        "usuario_actual": request.user.username,
+    })
+
+
+def guardar_actividad_cliente(request, pk=None):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+
+    from decimal import Decimal, InvalidOperation
+    from django.contrib.auth.models import User
+    from .models import ActividadCliente
+
+    if request.method == "POST":
+        if pk:
+            act = get_object_or_404(ActividadCliente, pk=pk)
+        else:
+            act = ActividadCliente()
+
+        cid = request.POST.get("cliente_id")
+        if cid:
+            act.cliente = get_object_or_404(User, pk=int(cid))
+        act.titulo = request.POST.get("titulo", "").strip()
+        act.descripcion = request.POST.get("descripcion", "").strip()
+        act.tipo = request.POST.get("tipo", "REQ").strip() or "REQ"
+        act.etiqueta = request.POST.get("etiqueta", "General").strip() or "General"
+        act.prioridad = request.POST.get("prioridad", "media").strip() or "media"
+        act.estado = request.POST.get("estado", "pendiente").strip() or "pendiente"
+        act.responsable = request.POST.get("responsable", "sistemas").strip()
+        act.proveedor = request.POST.get("proveedor", "").strip()
+        act.estatus_cotizacion = request.POST.get("estatus_cotizacion", "Por cotizar").strip()
+        raw_p = (request.POST.get("presupuesto_usd") or "0").strip().replace(",", ".")
+        try:
+            act.presupuesto_usd = Decimal(raw_p)
+        except InvalidOperation:
+            act.presupuesto_usd = Decimal("0")
+        fl = request.POST.get("fecha_limite", "").strip()
+        act.fecha_limite = fl if fl else None
+        act.checklist_texto = request.POST.get("checklist_texto", "")
+        act.comentarios_texto = request.POST.get("comentarios_texto", "")
+        act.save()
+
+        next_url = request.POST.get("next", "")
+        if next_url:
+            return redirect(next_url)
+    return redirect("centro_actividades")
+
+
+def mover_actividad_estado(request, pk):
+    if not request.user.is_staff:
+        return JsonResponse({"ok": False}, status=403)
+    from .models import ActividadCliente
+    import json
+    if request.method == "POST":
+        act = get_object_or_404(ActividadCliente, pk=pk)
+        body = json.loads(request.body.decode("utf-8") or "{}")
+        nuevo_estado = body.get("estado", "")
+        if nuevo_estado in {"pendiente", "en_proceso", "en_revision", "bloqueado", "completado"}:
+            act.estado = nuevo_estado
+            act.save(update_fields=["estado", "actualizado"])
+            return JsonResponse({"ok": True, "estado": act.estado})
+    return JsonResponse({"ok": False}, status=400)
+
+
+def eliminar_actividad_cliente(request, pk):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+    from .models import ActividadCliente
+    act = get_object_or_404(ActividadCliente, pk=pk)
+    cid = act.cliente_id
+    act.delete()
+    if request.GET.get("scope") == "cliente":
+        return redirect("centro_actividades_cliente", cliente_id=cid)
+    return redirect("centro_actividades")

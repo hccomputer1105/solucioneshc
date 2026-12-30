@@ -682,3 +682,81 @@ class CodigoRecuperacion(models.Model):
 
     def __str__(self):
         return f"{self.usuario.username} - {self.codigo}"
+
+
+class ActividadCliente(models.Model):
+    ESTADOS = [
+        ("pendiente", "Pendiente"),
+        ("en_proceso", "En Proceso"),
+        ("en_revision", "En Revisi?n"),
+        ("bloqueado", "Bloqueado / Espera"),
+        ("completado", "Completado"),
+    ]
+    PRIORIDADES = [
+        ("baja", "Baja"),
+        ("media", "Media"),
+        ("alta", "Alta"),
+        ("critica", "Cr?tica"),
+    ]
+    TIPOS = [
+        ("REQ", "Requerimiento"),
+        ("SOP", "Soporte"),
+        ("AUD", "Auditor?a"),
+        ("PRY", "Proyecto"),
+        ("MNT", "Mantenimiento"),
+    ]
+
+    cliente = models.ForeignKey(User, on_delete=models.CASCADE, related_name="actividades_centro")
+    codigo = models.CharField(max_length=20, blank=True, default="")
+    titulo = models.CharField(max_length=180)
+    descripcion = models.TextField(blank=True, default="")
+    tipo = models.CharField(max_length=10, choices=TIPOS, default="REQ")
+    etiqueta = models.CharField(max_length=60, blank=True, default="General")
+    prioridad = models.CharField(max_length=15, choices=PRIORIDADES, default="media")
+    estado = models.CharField(max_length=20, choices=ESTADOS, default="pendiente")
+    responsable = models.CharField(max_length=100, blank=True, default="sistemas")
+    proveedor = models.CharField(max_length=120, blank=True, default="")
+    estatus_cotizacion = models.CharField(max_length=60, blank=True, default="Por cotizar")
+    presupuesto_usd = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    fecha_limite = models.DateField(null=True, blank=True)
+    checklist_texto = models.TextField(
+        blank=True,
+        default="",
+        help_text="Un ?tem por l?nea. Usa [x] para completado y [ ] para pendiente."
+    )
+    comentarios_texto = models.TextField(blank=True, default="")
+    orden = models.PositiveIntegerField(default=1)
+    creado = models.DateTimeField(auto_now_add=True)
+    actualizado = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        if not self.codigo:
+            prefijo = self.tipo or "REQ"
+            total = ActividadCliente.objects.filter(cliente=self.cliente, tipo=prefijo).count() + 1
+            self.codigo = f"{prefijo}-{total:03d}"
+        super().save(*args, **kwargs)
+
+    def checklist_items(self):
+        items = []
+        for idx, line in enumerate((self.checklist_texto or "").splitlines()):
+            t = line.strip()
+            if not t:
+                continue
+            hecho = t.lower().startswith("[x]")
+            texto = t[3:].strip() if (t.startswith("[ ]") or t.lower().startswith("[x]")) else t
+            items.append({"idx": idx, "done": hecho, "text": texto})
+        return items
+
+    def checklist_resumen(self):
+        items = self.checklist_items()
+        hechos = sum(1 for i in items if i["done"])
+        return hechos, len(items)
+
+    def comentarios_lista(self):
+        return [l.strip() for l in (self.comentarios_texto or "").splitlines() if l.strip()]
+
+    class Meta:
+        ordering = ["orden", "-creado"]
+
+    def __str__(self):
+        return f"{self.codigo} ? {self.titulo} ({self.cliente.username})"
