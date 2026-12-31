@@ -1344,12 +1344,12 @@ def tarjeta_manifest_view(request, slug):
             except Exception:
                 pass
 
-    icons = []
-    if icono_url:
-        icons = [
-            {"src": icono_url, "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-            {"src": icono_url, "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
-        ]
+    icon_192 = request.build_absolute_uri(f"/tarjeta/{slug}/icon-192.png")
+    icon_512 = request.build_absolute_uri(f"/tarjeta/{slug}/icon-512.png")
+    icons = [
+        {"src": icon_192, "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+        {"src": icon_512, "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    ]
 
     start_url = request.GET.get("start") or request.META.get("HTTP_REFERER") or "/"
 
@@ -1376,3 +1376,41 @@ self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
 self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request)); });
 """
     return HttpResponse(js.strip(), content_type="application/javascript")
+
+
+def tarjeta_icon_view(request, slug, size=192):
+    from io import BytesIO
+    from django.http import HttpResponse
+    from django.shortcuts import get_object_or_404
+    from PIL import Image, ImageDraw
+    from .models import TarjetaDigital
+
+    size = 512 if int(size) >= 512 else 192
+    if hasattr(TarjetaDigital, "slug") and not str(slug).isdigit():
+        t = get_object_or_404(TarjetaDigital, slug=slug)
+    else:
+        t = get_object_or_404(TarjetaDigital, pk=slug)
+
+    # Si tiene foto o avatar, intentar redimensionar y devolverla como PNG cuadrado
+    for campo in ("avatar_imagen", "foto"):
+        val = getattr(t, campo, None)
+        if val:
+            try:
+                img = Image.open(val.path).convert("RGBA").resize((size, size))
+                buf = BytesIO()
+                img.save(buf, format="PNG")
+                return HttpResponse(buf.getvalue(), content_type="image/png")
+            except Exception:
+                pass
+
+    # Si no tiene foto, generar un icono PNG limpio con el color de la marca
+    img = Image.new("RGBA", (size, size), (6, 13, 26, 255))
+    draw = ImageDraw.Draw(img)
+    pad = int(size * 0.08)
+    draw.ellipse([pad, pad, size - pad, size - pad], fill=(14, 165, 233, 255))
+    inner = int(size * 0.16)
+    draw.ellipse([inner, inner, size - inner, size - inner], fill=(17, 28, 51, 255))
+
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    return HttpResponse(buf.getvalue(), content_type="image/png")
