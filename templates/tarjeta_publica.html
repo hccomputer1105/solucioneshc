@@ -648,7 +648,14 @@
     <link rel="icon" href="{% firstof t.foto_base64 t.foto_url t.logo_empresa_base64 t.logo_empresa_url %}" />
     <link rel="apple-touch-icon" href="{% firstof t.foto_base64 t.foto_url t.logo_empresa_base64 t.logo_empresa_url %}" />
     {% endif %}
-  </head>
+    <meta name="theme-color" content="#0ea5e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  {% if request.resolver_match.kwargs.slug %}
+  <link rel="manifest" href="{% url 'tarjeta_manifest' slug=request.resolver_match.kwargs.slug %}?start={{ request.path|urlencode }}">
+  {% endif %}
+</head>
   <body class="theme-{{ t.plantilla }}"{% if t.color_fondo_exterior or t.color_fondo_tarjeta or t.color_banner or t.color_fondo_inferior %} style="{% if t.color_fondo_exterior %}--bg-outer: {{ t.color_fondo_exterior }};{% endif %}{% if t.color_fondo_tarjeta %}--bg-card: {{ t.color_fondo_tarjeta }}; --bg-surface: {{ t.color_fondo_tarjeta }};{% endif %}{% if t.color_banner %}--banner-bg: {{ t.color_banner }};{% endif %}{% if t.color_fondo_inferior %}--bg-inferior: {{ t.color_fondo_inferior }};{% endif %}"{% endif %}>
     <main class="card-shell">
       <!-- 1. CABECERA: LOGO DE EMPRESA O NOMBRE -->
@@ -1069,5 +1076,81 @@
       })();
     </script>
     {% endif %}
+
+<!-- BOTON PWA: GUARDAR TARJETA COMO APP -->
+<div id="shc-pwa-wrap" style="max-width:440px; margin:20px auto 32px; padding:0 16px; text-align:center;">
+  <button
+    type="button"
+    id="shc-pwa-btn"
+    style="width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 18px; border-radius:12px; border:1px solid rgba(56,189,248,0.45); background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#04101e; font-size:14.5px; font-weight:800; cursor:pointer; box-shadow:0 8px 24px rgba(14,165,233,0.32);"
+  >
+    &#128242; Guardar Tarjeta como App
+  </button>
+  <p style="margin:8px 0 0; font-size:11.5px; color:#94a3b8;">
+    Agr&eacute;gala a la pantalla de inicio de tu tel&eacute;fono para abrirla como aplicaci&oacute;n.
+  </p>
+</div>
+
+<div
+  id="shc-ios-modal"
+  onclick="if(event.target.id==='shc-ios-modal') this.style.display='none';"
+  style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(2,6,23,0.82); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px;"
+>
+  <div style="width:100%; max-width:340px; background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:16px; padding:20px; color:#f8fafc; text-align:left; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+    <h3 style="margin:0 0 8px; font-size:16px; color:#38bdf8;">Instalar en iPhone / Safari</h3>
+    <p style="margin:0 0 12px; font-size:13px; color:#cbd5e1; line-height:1.5;">
+      1. Toca el &iacute;cono <strong>Compartir</strong> (cuadrado con flecha hacia arriba) en la barra inferior.<br>
+      2. Desliza y elige <strong>A&ntilde;adir a pantalla de inicio</strong>.<br>
+      3. Pulsa <strong>A&ntilde;adir</strong> y listo.
+    </p>
+    <button
+      type="button"
+      onclick="document.getElementById('shc-ios-modal').style.display='none';"
+      style="width:100%; padding:10px; border:none; border-radius:9px; background:#0ea5e9; color:#04101e; font-weight:800; cursor:pointer;"
+    >
+      Entendido
+    </button>
+  </div>
+</div>
+
+<script id="shc-pwa-js">
+  (function () {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    }
+
+    var deferredPrompt = null;
+    var btn = document.getElementById("shc-pwa-btn");
+    var wrap = document.getElementById("shc-pwa-wrap");
+    var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    if (isStandalone && wrap) {
+      wrap.style.display = "none";
+      return;
+    }
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    if (btn) {
+      btn.addEventListener("click", async function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          return;
+        }
+        var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        if (isIOS) {
+          document.getElementById("shc-ios-modal").style.display = "flex";
+        } else {
+          alert("Para instalarla: abre el men? del navegador (?) y selecciona 'Instalar aplicaci?n' o 'A?adir a pantalla de inicio'.");
+        }
+      });
+    }
+  })();
+</script>
 </body>
 </html>

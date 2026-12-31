@@ -1318,3 +1318,61 @@ def eliminar_iniciativa_proyecto(request, pk):
     ini = get_object_or_404(IniciativaProyecto, pk=pk)
     ini.delete()
     return redirect(request.GET.get("next") or "centro_actividades")
+
+
+def tarjeta_manifest_view(request, slug):
+    from django.http import JsonResponse
+    from django.shortcuts import get_object_or_404
+    from .models import TarjetaDigital
+
+    # Busca por slug si existe el campo; si no, por pk numerico
+    if hasattr(TarjetaDigital, "slug") and not str(slug).isdigit():
+        t = get_object_or_404(TarjetaDigital, slug=slug)
+    else:
+        t = get_object_or_404(TarjetaDigital, pk=slug)
+
+    nombre = getattr(t, "nombre", "") or getattr(t, "titulo", "") or "Tarjeta Digital"
+    nombre_corto = nombre[:12]
+
+    icono_url = ""
+    for campo in ("avatar_imagen", "foto"):
+        val = getattr(t, campo, None)
+        if val:
+            try:
+                icono_url = request.build_absolute_uri(val.url)
+                break
+            except Exception:
+                pass
+
+    icons = []
+    if icono_url:
+        icons = [
+            {"src": icono_url, "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+            {"src": icono_url, "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+        ]
+
+    start_url = request.GET.get("start") or request.META.get("HTTP_REFERER") or "/"
+
+    data = {
+        "name": nombre,
+        "short_name": nombre_corto,
+        "description": f"Tarjeta digital de {nombre}",
+        "start_url": start_url,
+        "scope": "/",
+        "display": "standalone",
+        "orientation": "portrait",
+        "background_color": "#060d1a",
+        "theme_color": "#0ea5e9",
+        "icons": icons,
+    }
+    return JsonResponse(data, content_type="application/manifest+json")
+
+
+def tarjeta_sw_view(request):
+    from django.http import HttpResponse
+    js = """
+self.addEventListener('install', (e) => { self.skipWaiting(); });
+self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request)); });
+"""
+    return HttpResponse(js.strip(), content_type="application/javascript")

@@ -8,6 +8,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("sw.js", views.tarjeta_sw_view, name="tarjeta_sw"),
+    path("tarjeta/<str:slug>/manifest.json", views.tarjeta_manifest_view, name="tarjeta_manifest"),
     path("centro-actividades/", views.centro_actividades_view, name="centro_actividades"),
     path("centro-actividades/cliente/<int:cliente_id>/", views.centro_actividades_view, name="centro_actividades_cliente"),
     path("centro-actividades/guardar/", views.guardar_actividad_cliente, name="crear_actividad_cliente"),
