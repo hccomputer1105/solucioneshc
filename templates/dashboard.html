@@ -373,7 +373,33 @@
         object-fit: contain;
       }
     </style>
-  </head>
+  
+  <style id="shc-dashboard-mobile">
+    @media (max-width: 900px) {
+      /* Permitir reordenar bloques en pantallas pequenas */
+      main, .dashboard-grid, .admin-grid, .grid-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+      }
+      /* Subir el Centro de Actividades de primero en movil */
+      .shc-centro-movil {
+        order: -100 !important;
+        margin-top: 0 !important;
+        margin-bottom: 12px !important;
+        width: 100% !important;
+      }
+      .shc-centro-movil iframe {
+        height: 680px !important;
+      }
+      /* Ajustar botones de la barra superior en movil */
+      header, .topbar, .admin-header {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+      }
+    }
+  </style>
+</head>
 
   <body>
     <header class="topbar">
@@ -1185,7 +1211,7 @@
             </p>
           </div>
 
-          <section style="margin-top: 20px; background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; overflow: hidden;">
+          <section class="shc-centro-movil" style="margin-top: 20px; background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; overflow: hidden;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); flex-wrap: wrap;">
               <div>
                 <h3 style="font-size: 15px; margin: 0; color: #f8fafc;">Centro de Actividades (Kanban &middot; Tabla &middot; Calendario)</h3>
@@ -1369,5 +1395,31 @@
         document.getElementById("editClienteModal").style.display = "flex";
       }
     </script>
-  </body>
+  
+  <script id="shc-mobile-order">
+    (function () {
+      function ubicarCentroMovil() {
+        var sec = document.querySelector(".shc-centro-movil");
+        if (!sec) return;
+        if (!sec.dataset.homeParent) {
+          sec.dataset.homeParent = "1";
+          sec._origParent = sec.parentNode;
+          sec._origNext = sec.nextSibling;
+        }
+        var header = document.querySelector("header, .topbar, .admin-header, nav");
+        if (window.innerWidth <= 900 && header && header.parentNode) {
+          if (sec.previousElementSibling !== header) {
+            header.parentNode.insertBefore(sec, header.nextSibling);
+          }
+        } else if (window.innerWidth > 900 && sec._origParent) {
+          if (sec.parentNode !== sec._origParent) {
+            sec._origParent.insertBefore(sec, sec._origNext);
+          }
+        }
+      }
+      window.addEventListener("DOMContentLoaded", ubicarCentroMovil);
+      window.addEventListener("resize", ubicarCentroMovil);
+    })();
+  </script>
+</body>
 </html>
