@@ -1320,38 +1320,58 @@ def eliminar_iniciativa_proyecto(request, pk):
     return redirect(request.GET.get("next") or "centro_actividades")
 
 
-def tarjeta_manifest_view(request, slug):
-    from django.http import JsonResponse
+def _obtener_nombre_tarjeta(t):
+    for campo in (
+        "nombre_completo", "nombre", "nombre_mostrar", "titulo",
+        "razon_social", "empresa", "alias", "slug",
+    ):
+        val = getattr(t, campo, None)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    user = getattr(t, "user", None) or getattr(t, "usuario", None) or getattr(t, "cliente", None)
+    if user:
+        full = (getattr(user, "get_full_name", lambda: "")() or "").strip()
+        if full:
+            return full
+        if getattr(user, "username", ""):
+            return user.username.strip()
+    return "Tarjeta Digital"
+
+
+def _obtener_iniciales(nombre):
+    partes = [p for p in (nombre or "").split() if p]
+    if len(partes) >= 2:
+        return (partes[0][0] + partes[1][0]).upper()
+    if partes:
+        return partes[0][:2].upper()
+    return "TD"
+
+
+def _buscar_tarjeta_pwa(slug):
     from django.shortcuts import get_object_or_404
     from .models import TarjetaDigital
-
-    # Busca por slug si existe el campo; si no, por pk numerico
     if hasattr(TarjetaDigital, "slug") and not str(slug).isdigit():
-        t = get_object_or_404(TarjetaDigital, slug=slug)
-    else:
-        t = get_object_or_404(TarjetaDigital, pk=slug)
+        return get_object_or_404(TarjetaDigital, slug=slug)
+    return get_object_or_404(TarjetaDigital, pk=slug)
 
-    nombre = getattr(t, "nombre", "") or getattr(t, "titulo", "") or "Tarjeta Digital"
-    nombre_corto = nombre[:12]
 
-    icono_url = ""
-    for campo in ("avatar_imagen", "foto"):
-        val = getattr(t, campo, None)
-        if val:
-            try:
-                icono_url = request.build_absolute_uri(val.url)
-                break
-            except Exception:
-                pass
+def tarjeta_manifest_view(request, slug):
+    from django.http import JsonResponse
+    t = _buscar_tarjeta_pwa(slug)
+
+    nombre = _obtener_nombre_tarjeta(t)
+    # Nombre corto legible sin cortar a mitad de "Tarjeta Digital"
+    partes = nombre.split()
+    nombre_corto = nombre if len(nombre) <= 15 else (partes[0][:15] if partes else nombre[:15])
 
     icon_192 = request.build_absolute_uri(f"/tarjeta/{slug}/icon-192.png")
     icon_512 = request.build_absolute_uri(f"/tarjeta/{slug}/icon-512.png")
     icons = [
-        {"src": icon_192, "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-        {"src": icon_512, "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+        {"src": icon_192, "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": icon_512, "sizes": "512x512", "type": "image/png", "purpose": "any"},
     ]
 
-    start_url = request.GET.get("start") or request.META.get("HTTP_REFERER") or "/"
+    start_url = request.GET.get("start") or request.META.get("HTTP_REFERER") or f"/card/{slug}/"
 
     data = {
         "name": nombre,
@@ -1365,7 +1385,9 @@ def tarjeta_manifest_view(request, slug):
         "theme_color": "#0ea5e9",
         "icons": icons,
     }
-    return JsonResponse(data, content_type="application/manifest+json")
+    resp = JsonResponse(data, content_type="application/manifest+json")
+    resp["Cache-Control"] = "no-cache"
+    return resp
 
 
 def tarjeta_sw_view(request):
@@ -1380,36 +1402,74 @@ self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request)); });
 
 def tarjeta_icon_view(request, slug, size=192):
     from io import BytesIO
+    from urllib.request import urlopen
     from django.http import HttpResponse
-    from django.shortcuts import get_object_or_404
-    from PIL import Image, ImageDraw
-    from .models import TarjetaDigital
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
 
     size = 512 if int(size) >= 512 else 192
-    if hasattr(TarjetaDigital, "slug") and not str(slug).isdigit():
-        t = get_object_or_404(TarjetaDigital, slug=slug)
-    else:
-        t = get_object_or_404(TarjetaDigital, pk=slug)
+    t = _buscar_tarjeta_pwa(slug)
 
-    # Si tiene foto o avatar, intentar redimensionar y devolverla como PNG cuadrado
-    for campo in ("avatar_imagen", "foto"):
+    # 1. Intentar cargar la imagen real (ImageField/FileField o URL)
+    for campo in ("avatar_imagen", "foto", "imagen", "logo", "avatar", "foto_url", "avatar_url", "logo_url"):
         val = getattr(t, campo, None)
-        if val:
-            try:
-                img = Image.open(val.path).convert("RGBA").resize((size, size))
+        if not val:
+            continue
+        # Archivo local
+        try:
+            if hasattr(val, "path"):
+                img = Image.open(val.path).convert("RGBA")
+                img = ImageOps.fit(img, (size, size), method=Image.Resampling.LANCZOS)
                 buf = BytesIO()
                 img.save(buf, format="PNG")
                 return HttpResponse(buf.getvalue(), content_type="image/png")
-            except Exception:
-                pass
+        except Exception:
+            pass
+        # URL remota (Cloudinary, media externa, etc.)
+        try:
+            url = val.url if hasattr(val, "url") else (str(val) if str(val).startswith("http") else "")
+            if url:
+                if url.startswith("/"):
+                    url = request.build_absolute_uri(url)
+                with urlopen(url, timeout=6) as r:
+                    img = Image.open(BytesIO(r.read())).convert("RGBA")
+                    img = ImageOps.fit(img, (size, size), method=Image.Resampling.LANCZOS)
+                    buf = BytesIO()
+                    img.save(buf, format="PNG")
+                    return HttpResponse(buf.getvalue(), content_type="image/png")
+        except Exception:
+            pass
 
-    # Si no tiene foto, generar un icono PNG limpio con el color de la marca
+    # 2. Si no hay foto, generar icono con las iniciales reales de la persona
+    nombre = _obtener_nombre_tarjeta(t)
+    iniciales = _obtener_iniciales(nombre)
+
     img = Image.new("RGBA", (size, size), (6, 13, 26, 255))
     draw = ImageDraw.Draw(img)
-    pad = int(size * 0.08)
-    draw.ellipse([pad, pad, size - pad, size - pad], fill=(14, 165, 233, 255))
-    inner = int(size * 0.16)
-    draw.ellipse([inner, inner, size - inner, size - inner], fill=(17, 28, 51, 255))
+    pad = int(size * 0.06)
+    draw.ellipse([pad, pad, size - pad, size - pad], fill=(245, 158, 11, 255))
+    inner = int(size * 0.12)
+    draw.ellipse([inner, inner, size - inner, size - inner], fill=(15, 23, 42, 255))
+
+    font_size = int(size * 0.38)
+    font = None
+    for ruta_fuente in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "C:/Windows/Fonts/arialbd.ttf",
+    ):
+        try:
+            font = ImageFont.truetype(ruta_fuente, font_size)
+            break
+        except Exception:
+            pass
+    if font is None:
+        font = ImageFont.load_default()
+
+    bbox = draw.textbbox((0, 0), iniciales, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    tx = (size - tw) / 2 - bbox[0]
+    ty = (size - th) / 2 - bbox[1]
+    draw.text((tx, ty), iniciales, fill=(56, 189, 248, 255), font=font)
 
     buf = BytesIO()
     img.save(buf, format="PNG")
