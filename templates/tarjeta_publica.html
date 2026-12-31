@@ -1078,7 +1078,7 @@
     {% endif %}
 
 <!-- BOTON PWA: GUARDAR TARJETA COMO APP -->
-<div id="shc-pwa-wrap" style="max-width:440px; margin:20px auto 32px; padding:0 16px; text-align:center;">
+<div id="shc-pwa-wrap" style="width:100%; max-width:100%; margin:18px 0 8px; padding:0; text-align:center; box-sizing:border-box;">
   <button
     type="button"
     id="shc-pwa-btn"
@@ -1122,6 +1122,26 @@
     var deferredPrompt = null;
     var btn = document.getElementById("shc-pwa-btn");
     var wrap = document.getElementById("shc-pwa-wrap");
+
+    if (wrap) {
+      var card = document.querySelector(".card, .tarjeta, .phone, .shell, .container, main");
+      if (!card) {
+        // Respaldo: buscar el contenedor padre de los botones principales de la tarjeta
+        var ref = Array.from(document.querySelectorAll("a, button")).find(function (el) {
+          return /Guardar Contacto|WhatsApp Directo/i.test(el.textContent || "");
+        });
+        if (ref) {
+          card = ref.closest(".card, .tarjeta, .card-body, .content, section, div");
+          if (card && card.parentElement && card.parentElement !== document.body) {
+            card = card.parentElement;
+          }
+        }
+      }
+      if (card && card !== document.body && !card.contains(wrap)) {
+        card.appendChild(wrap);
+      }
+    }
+
     var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
     if (isStandalone && wrap) {
